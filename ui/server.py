@@ -1,9 +1,11 @@
-"""Local demo server. Binds to 127.0.0.1 only; state lives in memory.
+"""Demo server. Binds to 127.0.0.1 unless a public host name is set; state lives in memory.
 
 There is no sign-in, so the server refuses any request whose Host or Origin is not this machine.
 That stops a web page on another site from driving it through DNS rebinding.
+When hosted, only the public host name is accepted, and every visitor shares the same simulated state.
 """
 import json
+import os
 import pathlib
 import sys
 import threading
@@ -109,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": "this server answers only on this machine"}, 421)
             return False
         origin = self.headers.get("Origin")
-        if origin is not None and origin.lower() not in {f"http://{h}" for h in hosts}:
+        if origin is not None and origin.lower() not in {f"{self.server.scheme}://{h}" for h in hosts}:
             self._json({"error": "cross-site request refused"}, 403)
             return False
         return True
@@ -214,12 +216,14 @@ class Handler(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, port):
-        super().__init__(("127.0.0.1", port), Handler)
-        self.allowed_hosts = local_hosts(self.server_address[1])
+    def __init__(self, port, public_host=None):
+        super().__init__(("0.0.0.0" if public_host else "127.0.0.1", port), Handler)
+        self.scheme = "https" if public_host else "http"
+        self.allowed_hosts = {public_host.lower()} if public_host else local_hosts(self.server_address[1])
 
 
 if __name__ == "__main__":
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
-    print(f"PAKKA demo on http://127.0.0.1:{port}")
-    Server(port).serve_forever()
+    port = int(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("PORT", 8765))
+    host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")  # set by the host; absent on a laptop
+    print(f"PAKKA demo on {'https://' + host if host else f'http://127.0.0.1:{port}'}", flush=True)
+    Server(port, host).serve_forever()
