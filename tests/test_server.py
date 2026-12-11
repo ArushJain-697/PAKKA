@@ -42,6 +42,14 @@ class Http(unittest.TestCase):
             self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
             self.assertEqual(headers["X-Frame-Options"], "DENY")
 
+    def test_head_answers_like_get_without_a_body(self):
+        for path in ("/", "/judwa?en"):
+            status, headers, raw = self.ask("HEAD", path)
+            self.assertEqual((status, raw), (200, b""), path)
+            self.assertGreater(int(headers["Content-Length"]), 0)
+        status, _, raw = self.ask("HEAD", "/", headers={"Host": "attacker.example"})
+        self.assertEqual((status, raw), (421, b""))
+
     def test_a_foreign_host_is_refused_even_for_reading(self):
         for host in ("attacker.example", f"attacker.example:{self.port}", "127.0.0.1.evil.test"):
             status, _, raw = self.ask("GET", "/api/view/worker", headers={"Host": host})

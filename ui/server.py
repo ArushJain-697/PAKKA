@@ -140,6 +140,9 @@ class Handler(BaseHTTPRequestHandler):
             traceback.print_exc()
             self._json({"error": "the server could not show that"}, 500)
 
+    # A host asks with HEAD whether the app is awake: same answer as GET, without the body.
+    do_HEAD = do_GET
+
     def do_POST(self):
         global story, app
         if not self._from_this_machine():
@@ -210,7 +213,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
 
 class Server(ThreadingHTTPServer):
