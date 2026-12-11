@@ -54,7 +54,7 @@ Then open http://127.0.0.1:8765. Employers, workers, costs and money are simulat
 |---|---|
 | `/` | The landing page: what PAKKA does, in one screen, and the way into the demo |
 | `/play` | The test: the two applicants in four steps (also at `/judwa`) |
-| `/worker` | The worker: Hindi first, read aloud by the device, answers as numbered keys, receipt download |
+| `/worker` | The worker: English or Hindi, read aloud by the device, answers as numbered keys, receipt download |
 | `/employer` | The employer: post, take the check call, lock wages, pay fare, days and payday |
 | `/board` | The audience: every rupee drawn towards the worker, tiers, learned questions, ledger and anchors |
 | `/desk` | A person at a JanAI Café or PAKKA: holds, reports, disputed days and queued calls |

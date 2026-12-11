@@ -63,7 +63,7 @@ const TEXT = {
   },
 };
 
-let lang = localStorage.getItem("lang") === "en" ? "en" : "hi";
+let lang = localStorage.getItem("lang") === "hi" ? "hi" : "en";
 let data = null;
 const T = () => TEXT[lang];
 

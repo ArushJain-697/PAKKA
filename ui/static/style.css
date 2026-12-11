@@ -54,6 +54,8 @@ input[type=checkbox] { flex: none; width: 1.4rem; height: 1.4rem; accent-color: 
 input[type=number], input[type=text], input:not([type]), select, textarea { width: 100%; min-height: 48px; padding: .55rem .7rem; border: 2px solid var(--ink); border-radius: var(--r); background: var(--paper); font-weight: 400; }
 form > button { justify-self: start; }
 
+.split.memory { margin-top: 2rem; }
+.record { display: block; color: var(--soft); }
 details.fold { margin-top: 2rem; }
 details.fold > summary, .parchi summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 details.fold > section { margin-top: 1.5rem; }

@@ -292,7 +292,8 @@ class Service:
         events = [self._event(row["entry"]) for row in self.platform.book.rows if row["entry"]["event"] != "seal"]
         return {"flows": flows, "blocked": blocked, "events": events[::-1][:14],
                 "listings": [{"employer": self.info[i]["employer"], "title": self.info[i]["title"],
-                              "tier": self._tier_label(i)} for i in self.info],
+                              "tier": self._tier_label(i),
+                              "record": self.platform.employer_record(self.info[i]["employer"]).summary()} for i in self.info],
                 "questions": {trade: self.platform.questions.for_trade(trade) for trade in TRADES
                               if self.platform.questions.for_trade(trade)},
                 "ledger": {"rows": len(self.platform.book.rows), "head": self.platform.book.head,

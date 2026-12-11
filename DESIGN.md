@@ -24,7 +24,7 @@ little.
 
 ## Rules
 
-- Worker screens are Hindi first, with English one tap away.
+- Worker screens open in English for the demo, with Hindi one tap away. A real rollout would start in Hindi.
 - One thing at a time. Numbers are shown as numbers.
 - Every worker message can be read aloud by the device's own voice.
 - Answers the worker gives on a phone call are shown as numbered keys, the same on screen.

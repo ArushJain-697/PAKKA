@@ -11,13 +11,18 @@ function render(view) {
     : [el("p", { class: "empty" }, "No money has moved yet. Lock wages on the employer screen to start.")]));
   $("#stopped").replaceChildren(...view.blocked.map((b) => el("p", { class: "stopped" },
     `Stopped: ${b.employer} asked the worker for ${b.amount ? rupees(b.amount) : "money"}. No line is ever drawn that way.`)));
+  // An empty record is said once for the whole list, not repeated under every employer.
+  const finished = (l) => !l.record.startsWith("No finished");
   $("#tiers").replaceChildren(el("ul", { class: "list" }, view.listings.map((l) =>
-    el("li", {}, tierMark(l.tier), ` ${l.employer}: ${l.title}`))));
+    el("li", {}, tierMark(l.tier), ` ${l.employer}: ${l.title}`, finished(l) ? el("small", { class: "record" }, l.record) : null))),
+    ...(view.listings.some(finished) ? [] : [el("p", { class: "note" }, "An employer's payment record appears here after a job finishes.")]));
   const learned = Object.entries(view.questions).flatMap(([trade, qs]) => qs.map((q) => el("blockquote", {}, `${trade}: ${q}`)));
-  $("#learned").replaceChildren(...(learned.length ? learned : [el("p", { class: "empty" }, "None yet.")]));
+  $("#learned").replaceChildren(...(learned.length ? learned : [el("p", { class: "empty" }, "None yet. A broken promise adds one. ",
+    el("a", { href: "/stage" }, "See an example on Locked pay."))]));
   $("#events").replaceChildren(el("ol", {}, view.events.map((e) =>
     el("li", {}, el("b", {}, e.who), ` ${e.what} → `, tierMark(e.now)))));
   $("#ledger").replaceChildren(
+    el("p", {}, "Every promise and payment is sealed. Anyone can check a receipt offline."),
     el("p", {}, `${view.ledger.rows} entries. Chain ${view.ledger.intact ? "intact" : "broken"}. ` +
       `Published anchors: ${{ OK: "match", UNANCHORED: "none yet", BROKEN: "DO NOT MATCH" }[view.ledger.anchored] || view.ledger.anchored}.`),
     el("p", {}, el("a", { href: "/api/anchors", download: "anchors.txt" }, "Download the published anchors")),

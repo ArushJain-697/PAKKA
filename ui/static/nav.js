@@ -3,7 +3,7 @@
 (() => {
   const more = document.querySelector(".side details");
   const phone = matchMedia("(max-width: 860px)");
-  const settle = () => { more.open = !phone.matches && Boolean(more.querySelector("[aria-current]")); };
+  const settle = () => { more.open = !phone.matches; };
   phone.addEventListener("change", settle);
   document.addEventListener("click", (event) => { if (phone.matches && !more.contains(event.target)) more.open = false; });
   document.addEventListener("keydown", (event) => {
