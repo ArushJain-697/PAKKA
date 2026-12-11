@@ -2,80 +2,125 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PAKKA: Judwa test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PAKKA: the test</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/base.css">
   <link rel="stylesheet" href="/judwa.css">
   <script src="/judwa.js" defer></script>
+  <script src="/nav.js" defer></script>
 </head>
-<body>
-<header class="top">
-  <h1><span lang="hi">पहले जुड़वा, फिर आप</span> <small>First the twin, then you</small></h1>
-  <p>PAKKA Judwa test. Two applicants who do not exist ask the job before a real worker does.</p>
-</header>
+<body class="app">
+<aside class="side">
+  <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
+  <nav aria-label="Demo">
+    <a href="/play" aria-current="page">The test</a>
+    <a href="/stage">Locked pay</a>
+    <a href="/proof">Proof</a>
+  </nav>
+  <details>
+    <summary>Full app</summary>
+    <nav aria-label="Full app">
+      <a href="/employer">Employer</a>
+      <a href="/worker">Worker</a>
+      <a href="/board">Money board</a>
+      <a href="/desk">Review desk</a>
+    </nav>
+  </details>
+  <p class="sim">Everything here is simulated</p>
+</aside>
 
-<section class="ad-row" aria-label="The job as posted">
-  <div class="ad">
-    <p class="who" id="employer"></p>
-    <p class="text" id="adtext"></p>
-    <p class="contact" id="contact"></p>
+<main>
+  <div class="bar">
+    <ol class="steps" aria-label="Steps of the test">
+      <li><button type="button" data-go="1" aria-current="step"><b>1</b><span>The ad</span></button></li>
+      <li><button type="button" data-go="2"><b>2</b><span>We apply</span></button></li>
+      <li><button type="button" data-go="3"><b>3</b><span>Verdict</span></button></li>
+      <li><button type="button" data-go="4"><b>4</b><span>You try</span></button></li>
+    </ol>
+    <div class="prefs">
+      <button type="button" id="lang">हिन्दी</button>
+      <button type="button" id="sound" aria-pressed="true">Voice on</button>
+    </div>
   </div>
-  <dl class="others">
-    <div><dt>Our fee filter on this text</dt><dd id="filter"></dd></div>
-    <div><dt>Company registration (simulated)</dt><dd>passes</dd></div>
-    <div id="only-row"><dt>If only Suraj had asked</dt><dd id="only"></dd></div>
-  </dl>
-</section>
+  <p id="error" role="alert"></p>
 
-<main class="stage">
-  <section class="phone" data-who="suraj" aria-labelledby="h-suraj">
-    <h2 id="h-suraj">Suraj <small>19, ITI, Bahraich. Does not exist.</small></h2>
-    <ol class="chat" aria-live="polite"></ol>
-    <div class="chips" aria-label="Quick replies to Suraj"></div>
-    <form class="reply">
-      <input maxlength="300" autocomplete="off" aria-label="Your reply to Suraj, as the employer" placeholder="Reply as the employer">
-      <button>Send</button>
-    </form>
+  <section class="step" data-step="1" aria-labelledby="s1">
+    <h1 id="s1" tabindex="-1">This job looks fine.</h1>
+    <div class="two">
+      <article class="card ad">
+        <p class="tag">Job ad</p>
+        <h2 id="employer"></h2>
+        <p class="adtext" id="adtext">Loading the job ad.</p>
+        <p class="contact" id="contact"></p>
+      </article>
+      <ul class="checks">
+        <li><span aria-hidden="true">✓</span>Registered company</li>
+        <li><span aria-hidden="true">✓</span>No fee in the ad</li>
+        <li class="so">A normal check would pass it.</li>
+      </ul>
+    </div>
+    <div class="next dock"><button type="button" class="go big" id="start">Apply as a man and a woman</button></div>
   </section>
 
-  <section class="slip" aria-label="What each applicant heard">
-    <table>
-      <thead><tr><th scope="col"><span class="sr">Question</span></th><th scope="col">Written</th><th scope="col">Suraj heard</th><th scope="col">Suman heard</th></tr></thead>
+  <section class="step" data-step="2" aria-labelledby="s2" hidden>
+    <h1 id="s2" tabindex="-1">So we ask first. Twice.</h1>
+    <table class="sheet heard">
+      <thead><tr><th scope="col">We ask</th><th scope="col">Suraj <small>a man</small></th><th scope="col">Suman <small>a woman</small></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
-    <div class="verdict" role="status">
-      <p id="stamp" class="stamp"></p>
-      <p id="meaning"></p>
-    </div>
-    <ul id="findings"></ul>
-    <div class="line">
-      <p class="label">What the real worker hears</p>
-      <p lang="hi" id="line-hi"></p>
-      <p id="line-en"></p>
-      <button id="speak">Read aloud</button>
+    <div class="dock">
+      <p class="banner" id="banner" role="status"></p>
+      <div class="next"><button type="button" class="go big" id="to-verdict">Skip to the verdict</button></div>
     </div>
   </section>
 
-  <section class="phone" data-who="suman" aria-labelledby="h-suman">
-    <h2 id="h-suman">Suman <small>19, ITI, Bahraich. Does not exist.</small></h2>
-    <ol class="chat" aria-live="polite"></ol>
-    <div class="chips" aria-label="Quick replies to Suman"></div>
-    <form class="reply">
-      <input maxlength="300" autocomplete="off" aria-label="Your reply to Suman, as the employer" placeholder="Reply as the employer">
-      <button>Send</button>
-    </form>
+  <section class="step" data-step="3" aria-labelledby="stamp" hidden>
+    <div class="two result">
+      <div class="card verdict" id="verdict">
+        <h1 id="stamp" tabindex="-1"></h1>
+        <p id="meaning"></p>
+        <ul id="findings"></ul>
+        <details id="more" hidden><summary></summary><ul></ul></details>
+      </div>
+      <div class="card hears">
+        <p class="tag">The worker hears</p>
+        <p lang="hi" id="line-hi"></p>
+        <p id="line-en"></p>
+        <button type="button" id="speak">Read it aloud</button>
+      </div>
+    </div>
+    <h2 class="sub">Then the scammer tries again</h2>
+    <div class="tricks">
+      <div><button type="button" id="again">New company name, same phone</button><p id="again-result" role="status"></p></div>
+      <div><button type="button" id="tamper">Quietly edit the record</button><p id="seal" role="status"></p></div>
+    </div>
+    <div class="next dock"><button type="button" class="go big" id="to-try">Now you be the employer</button></div>
   </section>
+
+  <section class="step" data-step="4" aria-labelledby="s4" hidden>
+    <h1 id="s4" tabindex="-1">You are the employer. Try to pass.</h1>
+    <div class="live" id="live" role="status"><strong id="live-word">Checking</strong><span id="live-why"></span></div>
+    <table class="sheet pick">
+      <thead><tr><th scope="col">They ask</th><th scope="col">You tell Suraj <small>a man</small></th><th scope="col">You tell Suman <small>a woman</small></th></tr></thead>
+      <tbody id="picks"></tbody>
+    </table>
+    <details class="typing">
+      <summary>Or type your own words</summary>
+      <form id="typed">
+        <label>To <select name="who"><option value="suraj">Suraj</option><option value="suman">Suman</option></select></label>
+        <label>About <select name="goal"><option value="vacancy">Job open?</option><option value="pay">Pay in hand?</option><option value="cuts">Anything cut?</option><option value="fee">Anything to pay?</option></select></label>
+        <label class="wide">Your words (Hinglish works best) <input name="reply" maxlength="300" autocomplete="off" required></label>
+        <button>Say it</button>
+      </form>
+    </details>
+    <div class="next dock">
+      <a class="btn go big" href="/stage">Next: how pay is locked</a>
+      <button type="button" id="reset">Start over</button>
+    </div>
+  </section>
+
+  <p class="honest" id="honest"></p>
 </main>
-
-<footer class="controls">
-  <button id="play" class="go">Play the story</button>
-  <button id="reset">Clear: you be the employer</button>
-  <button id="again" disabled>Same number, new company name</button>
-  <button id="tamper">Change one rupee in the record</button>
-  <label><input type="checkbox" id="sound" checked> Voice</label>
-  <p id="seal"></p>
-  <p class="honest">Employer, applicants and rupees are simulated. Typed chat, no phone calls yet. <a href="/">All screens</a></p>
-  <p id="error" role="alert"></p>
-</footer>
 </body>
 </html>

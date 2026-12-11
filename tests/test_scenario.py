@@ -28,6 +28,8 @@ class Spine(unittest.TestCase):
         for step in ("block", "day1", "payday", "cause", "next_call"):
             story.run(step)
         state = story.state()
+        self.assertEqual([(f["from"], f["to"], f["amount"]) for f in state["flows"]],
+                         [("Demo Electricals", "Ravi", 350)])
         self.assertEqual(state["tiers"]["Demo Electricals"], "Locked")
         self.assertEqual(state["tiers"]["Ludhiana factory"], "On hold")
         self.assertIn("uniform", state["questions"][0])

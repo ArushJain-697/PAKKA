@@ -42,7 +42,7 @@ def split_screen():
 
 
 def supervisor_call(in_hand, room_charge, leave_days, fee, confirmed, bank=None):
-    """The judge's answers, typed, run through the real call session. Speech is not built."""
+    """The visitor's answers, typed, run through the real call session. Speech is not built."""
     said = {
         "in_hand": f"{in_hand} haath mein aayega, PF aur canteen katke",
         "cuts": "PF aur canteen",
@@ -126,7 +126,7 @@ class Story:
     def _block(self):
         self.platform.block("home")
         self.platform.share_consent("home", "Ravi")
-        self.events.append("Demo Electricals blocked ₹2,100 in their own account. A block is not a payment.")
+        self.events.append("Demo Electricals locked ₹2,100 in their own account. Locking is not paying.")
 
     def _day1(self):
         self.platform.day_worked("home", "Ravi", 1, True)
@@ -152,15 +152,17 @@ class Story:
     def _revoke(self):
         self.platform.block_revoked_by_employer("home")
         self.platform.morning_of_travel("home", "Ravi")
-        self.events.append("The block was revoked. The listing is Blocked and every applicant is warned. Money "
+        self.events.append("The locked money was pulled back. The job is Blocked and every applicant is warned. Money "
                            "already paid stays with the worker.")
 
     def state(self):
         platform = self.platform
         names = {employer: employer for employer in (self.HOME, self.FAR)}
-        flows = [{"from": x["from"], "to": x["to"], "amount": x["amount"],
-                  "note": "Day wage from the blocked amount"}
-                 for x in self.partner.transfers if x["from"] == self.HOME]
+        # The partner records the payer's block, not the business name.
+        home_block = platform.listings["home"].mandate_key
+        flows = [{"from": self.HOME, "to": x["to"], "amount": x["amount"],
+                  "note": "Day wage from the locked money"}
+                 for x in self.partner.transfers if x["from"] == home_block]
         return {
             "done": sorted(self.done),
             "events": list(self.events),

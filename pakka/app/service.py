@@ -282,8 +282,9 @@ class Service:
         return {"jobs": jobs, "trades": list(TRADES), "places": {k: v[0] for k, v in PLACES.items()}}
 
     def board_view(self):
-        names = {lst.mandate_key: self.info[i]["employer"] for i, lst in self.platform.listings.items()
-                 if lst.mandate_key}
+        # Block debits leave from the mandate key; a payday by UPI leaves from the payer.
+        names = {key: self.info[i]["employer"] for i, lst in self.platform.listings.items()
+                 for key in (lst.mandate_key, lst.payer) if key}
         flows = [{"from": names.get(x["from"], "an employer"), "to": x["to"], "amount": x["amount"],
                   "kind": x["kind"]} for x in self.partner.transfers]
         blocked = [{"employer": self.info[i]["employer"], "amount": lst.gate_amount}

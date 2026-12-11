@@ -1,32 +1,31 @@
 # PAKKA
 
-Checks a job by where the money goes, then follows what the job promised until the worker is paid.
+We apply for the job before you do.
 
-This is the build for Tech4Bharat problem 8.2.
-Everything runs on Python 3 with the standard library. Nothing needs installing.
+Two applicants who do not exist, Suraj and Suman, ask an employer the same four questions before a real worker sees
+the job. A fee or a rule by sex blocks the job, different answers hold it, and an unanswered question never clears it.
+A job that passes must still lock a week's pay, and PAKKA follows what it promised until the worker is paid.
+In this prototype the test and the money steps run separately, with simulated money.
 
-## Judwa test (the lead demo)
+This is our prototype for Tech4Bharat problem 8.2. Live demo: https://pakka-demo-1hou.onrender.com (a free host, so
+the first visit can take a minute to wake). Everything runs on Python 3 with the standard library, so nothing needs
+installing.
 
-Two applicants who do not exist, Suraj and Suman, ask a job the same four questions before a real worker sees it.
-A fee or a rule by sex blocks the job; different answers hold it; an unanswered question never clears it.
+## Try the test
 
 ```bash
 python3 ui/server.py
 ```
 
-Open http://127.0.0.1:8765/judwa and press Play the story, or clear it and answer as the employer yourself.
+Open http://127.0.0.1:8765/play. It is four steps with one button each: the ad, the two applicants, the verdict,
+then your turn to answer as the employer.
 `python3 -m pakka.judwa.bench` shows what one applicant misses. The employer and replies are simulated, the chat is
 typed, and no language model is used yet.
 
 ## Where it sits
 
-Most anti-scam tools for job seekers check who the recruiter is, or what the listing says, and then ask the worker
-to trust the answer. Apna's [Apna Safety](https://www.businesstoday.in/technology/news/story/apnaco-launches-ai-powered-tool-apna-safety-to-curb-job-scams-in-india-during-festive-hiring-495735-2025-09-25)
-lets a candidate look up a recruiter by phone number and flags common scam patterns such as fee requests; its
-reported pilot results are the company's own. [Vahan](https://frontiertech.niti.gov.in/story/how-ai-is-solving-indias-blue-collar-hiring-crisis-one-call-at-a-time/)
-screens candidates with an AI recruiter that phones them. [Contratados](https://www.epi.org/blog/website-contratados-org-brings-transparency/)
-lets migrant workers review recruiters and employers without an account, and asks whether a fee was charged and
-whether pay came as promised. The [ILO's definition of recruitment fees](https://www.ilo.org/resource/ilos-2016-general-principles-and-operational-guidelines-fair-recruitment)
+Most anti-scam tools for job seekers check who the recruiter is, or what the listing says, and then ask the worker to
+trust the answer. The [ILO's definition of recruitment fees](https://www.ilo.org/resource/ilos-2016-general-principles-and-operational-guidelines-fair-recruitment)
 says workers should not be charged at all, which is the rule the gate enforces.
 
 PAKKA does not try to be a smarter judge. It tries to leave behind evidence that nobody, including PAKKA, can quietly
@@ -53,16 +52,17 @@ Then open http://127.0.0.1:8765. Employers, workers, costs and money are simulat
 
 | Screen | Who it is for |
 |---|---|
+| `/` | The landing page: what PAKKA does, in one screen, and the way into the demo |
+| `/play` | The test: the two applicants in four steps (also at `/judwa`) |
 | `/worker` | The worker: Hindi first, read aloud by the device, answers as numbered keys, receipt download |
 | `/employer` | The employer: post, take the check call, lock wages, pay fare, days and payday |
 | `/board` | The audience: every rupee drawn towards the worker, tiers, learned questions, ledger and anchors |
 | `/desk` | A person at a JanAI Café or PAKKA: holds, reports, disputed days and queued calls |
-| `/proof` | What `metrics.json` measures, and what it does not |
-| `/stage` | The scripted three-minute walkthrough |
-| `/judwa` | The audience: the two-applicant test, played or answered live |
+| `/proof` | Four figures, then what `metrics.json` measures and what it does not |
+| `/stage` | Locked pay: the scripted walkthrough, one button at a time |
 
-The home page lists the steps for one job from start to finish. There is no sign-in and nothing is saved:
-restarting the server resets everything. `DESIGN.md` holds the visual direction.
+The menu shows the test, locked pay and proof; the other four screens sit under Full app. There is no sign-in and
+nothing is saved: restarting the server resets everything. `DESIGN.md` holds the visual direction.
 
 ```bash
 python3 -m unittest
@@ -171,6 +171,6 @@ seen. The rules as they stand now have not been blind-tested.
   good as where the anchors are published.
 - The second voter is a character n-gram classifier trained on generated text, and it is not wired into the live
   listing flow. There is no AI-only baseline (B2) until a model is chosen.
-- The design direction was inferred from the bible, not chosen by a designer. The Hindi needs a native speaker to check
+- No designer has reviewed the screens and no real worker has used them. The Hindi needs a native speaker to check
   it, and the employer call transcript is Hindi and Hinglish only. Read aloud uses only voices installed on the
   device. There is no QR code for the board yet.

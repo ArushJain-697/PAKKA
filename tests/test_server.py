@@ -1,5 +1,6 @@
 import http.client
 import json
+import re
 import threading
 import unittest
 
@@ -41,6 +42,24 @@ class Http(unittest.TestCase):
             self.assertEqual(status, 200, path)
             self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
             self.assertEqual(headers["X-Frame-Options"], "DENY")
+
+    def test_every_link_and_asset_on_every_page_resolves(self):
+        pages = ["/", "/play", "/judwa", "/worker", "/employer", "/board", "/desk", "/proof", "/stage"]
+        wanted = set(pages)
+        for page in pages:
+            status, _, raw = self.ask("GET", page)
+            self.assertEqual(status, 200, page)
+            html = raw.decode()
+            self.assertNotIn("style=", html, f"{page}: the content policy drops inline styles")
+            wanted.update(re.findall(r'(?:href|src)="(/[^"#?]*)', html))
+        _, _, sheet = self.ask("GET", "/base.css")
+        fonts = re.findall(r"url\((/fonts/[^)]+)\)", sheet.decode())
+        self.assertEqual(len(fonts), 6)
+        for path in sorted(wanted | set(fonts)):
+            status, headers, raw = self.ask("GET", path)
+            self.assertEqual(status, 200, path)
+            if path.endswith(".woff2"):
+                self.assertEqual((headers["Content-Type"], raw[:4]), ("font/woff2", b"wOF2"), path)
 
     def test_head_answers_like_get_without_a_body(self):
         for path in ("/", "/judwa?en"):

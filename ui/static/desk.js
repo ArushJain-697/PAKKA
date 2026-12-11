@@ -6,7 +6,7 @@ function render(view) {
     el("div", { class: "row" },
       button(`uphold-${h.id}`, "Uphold: block it", () => act("review", { listing: h.id, upheld: true }), { class: "danger" }),
       button(`clear-${h.id}`, "Clear: nothing wrong found", () => act("review", { listing: h.id, upheld: false }), { class: "quiet" }))))
-    : [el("p", { class: "empty" }, "Nothing is on hold.")]));
+    : [el("p", { class: "empty" }, "Nothing is on hold. A job lands here when someone says the worker must pay, or a worker reports it.")]));
   $("#disputes").replaceChildren(...(view.disputes.length ? view.disputes.map((d) => parchi(
     el("h3", {}, `${d.employer}: ${d.title}`),
     el("p", {}, `The employer disputed day ${d.day}. Decide whether the worker is paid for it.`),

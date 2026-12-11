@@ -1,0 +1,81 @@
+/* The landing page: one idea, one button. */
+figure { margin: 0; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 2px solid var(--ink); }
+.wrap { max-width: 72rem; margin: 0 auto; padding-inline: clamp(1rem, 4vw, 2rem); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 76px; }
+.top nav { display: flex; align-items: center; gap: 1.5rem; }
+.top nav a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 4px; }
+main.landing { max-width: none; padding: 0; }
+
+.hero { border-bottom: 2px solid var(--ink); background-image: radial-gradient(circle, var(--grey) 1.5px, transparent 1.5px); background-size: 32px 32px; }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; min-height: calc(100vh - 78px); padding-block: 2.5rem 3rem; }
+.hero h1 { margin: 1.25rem 0; font-size: clamp(2.75rem, 6.4vw, 5.25rem); line-height: .98; letter-spacing: -.035em; }
+.hero h1 em { display: inline-block; font-style: normal; color: var(--red); }
+.hero .lead { max-width: 32ch; font-size: 1.3rem; }
+.hero .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2rem; }
+
+/* The product in one picture. */
+.shot { border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); box-shadow: 12px 12px 0 0 var(--ink); overflow: hidden; }
+.shot figcaption { padding: .8rem 1.1rem; background: var(--ink); color: var(--paper); font-weight: 600; }
+.shot table { width: 100%; border-collapse: collapse; }
+.shot th, .shot td { padding: .8rem 1.1rem; border-bottom: 2px solid var(--ink); text-align: left; }
+.shot thead th { background: var(--panel); font-size: .95rem; }
+.shot tbody th { font-weight: 400; }
+.shot td { font-size: 1.35rem; font-weight: 800; }
+.shot td.bad { background: var(--red); color: var(--paper); }
+.shot .stamp { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem 1rem; padding: 1rem 1.1rem; background: var(--red); color: var(--paper); }
+.shot .stamp b { font-size: 2.5rem; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+
+.band { border-bottom: 2px solid var(--ink); padding-block: 4rem; }
+.band h2 { font-size: clamp(1.9rem, 3.8vw, 2.75rem); }
+.dark { background: var(--ink); color: var(--on-dark); }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+.three b { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 1rem; border: 4px solid var(--on-dark); border-radius: 50%; color: var(--red-dark); font-size: 1.7rem; font-weight: 800; }
+.three h3 { margin-bottom: .35rem; font-size: 1.4rem; }
+.three p { color: var(--muted); }
+
+.proofband { background: var(--paper); }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin: 2rem 0 1.5rem; padding: 0; list-style: none; }
+.tiles li { padding: 1.1rem 1.25rem 1.25rem; border: 2px solid var(--ink); border-radius: var(--r); box-shadow: var(--sh); }
+.tiles b { display: block; font-size: 3.75rem; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.tiles li.worst { background: var(--red); color: var(--paper); }
+.tiles li.best { background: var(--ink); color: var(--on-dark); }
+.small { font-size: .95rem; color: var(--soft); }
+.small a { display: inline-flex; align-items: center; min-height: 44px; margin-left: .35rem; font-weight: 600; }
+
+.end { text-align: center; padding-block: 4.5rem; }
+.end h2 { margin-bottom: 1.75rem; font-size: clamp(2.5rem, 6vw, 4.25rem); }
+footer.foot { padding-block: 1.5rem; background: var(--ink); color: var(--muted); font-size: .95rem; }
+
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 2.5rem; min-height: 0; }
+  .three { grid-template-columns: 1fr; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .top nav a:not(.btn) { display: none; }
+}
+@media (max-width: 600px) {
+  .top .wrap { min-height: 60px; }
+  .top .btn { min-height: 44px; padding: .4rem .8rem; font-size: .9rem; }
+  .hero .wrap { gap: 1.5rem; padding-block: 1.25rem 2rem; }
+  .hero h1 { margin: .75rem 0; font-size: 2.6rem; }
+  .hero .lead { font-size: 1.05rem; }
+  .hero .cta { margin-top: 1.25rem; }
+  .hero .cta .btn { width: 100%; }
+  .shot { box-shadow: 6px 6px 0 0 var(--ink); }
+  .shot figcaption { padding: .6rem .75rem; font-size: .9rem; }
+  .shot th, .shot td { padding: .55rem .6rem; font-size: .9rem; }
+  .shot td { font-size: 1.15rem; white-space: nowrap; }
+  .shot .stamp { padding: .75rem; }
+  .shot .stamp b { font-size: 2rem; }
+  .band { padding-block: 2.25rem; }
+  .band h2 { font-size: 1.6rem; }
+  .three { gap: 1.1rem; margin-top: 1.25rem; }
+  .three li { display: grid; grid-template-columns: 48px 1fr; column-gap: .9rem; align-items: center; }
+  .three b { grid-row: span 2; width: 48px; height: 48px; margin: 0; border-width: 3px; font-size: 1.15rem; }
+  .three h3 { margin: 0; font-size: 1.1rem; }
+  .tiles { gap: .75rem; margin: 1.25rem 0 1rem; }
+  .tiles li { padding: .75rem; font-size: .85rem; line-height: 1.35; }
+  .tiles b { font-size: 2.5rem; }
+  .end { padding-block: 2.5rem; }
+  .end h2 { font-size: 2rem; }
+}

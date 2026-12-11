@@ -2,28 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PAKKA: Money board</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PAKKA: money board</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/base.css">
   <link rel="stylesheet" href="/style.css">
   <script src="/common.js" defer></script>
   <script src="/board.js" defer></script>
+  <script src="/nav.js" defer></script>
 </head>
-<body class="page-board">
-<header>
-  <p class="name"><a href="/">PAKKA <span lang="hi">पक्का</span></a></p>
-  <nav aria-label="Screens"><a href="/worker">Worker</a><a href="/employer">Employer</a><a href="/board" aria-current="page">Money board</a><a href="/desk">Review desk</a><a href="/proof">Proof</a><a href="/stage">Stage walkthrough</a></nav>
-</header>
+<body class="app page-board">
+<aside class="side">
+  <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
+  <nav aria-label="Demo">
+    <a href="/play">The test</a>
+    <a href="/stage">Locked pay</a>
+    <a href="/proof">Proof</a>
+  </nav>
+  <details>
+    <summary>Full app</summary>
+    <nav aria-label="Full app">
+      <a href="/employer">Employer</a>
+      <a href="/worker">Worker</a>
+      <a href="/board" aria-current="page">Money board</a>
+      <a href="/desk">Review desk</a>
+    </nav>
+  </details>
+  <p class="sim">Everything here is simulated</p>
+</aside>
+
 <main>
-  <h1 id="title">Every rupee goes one way</h1>
-  <div class="toolbar"><button type="button" id="pause" class="quiet" aria-pressed="false">Pause updates</button></div>
+  <div class="head">
+    <h1 id="title">Money only moves to the worker.</h1>
+    <button type="button" id="pause" aria-pressed="false">Pause updates</button>
+  </div>
   <p id="status" role="status">Loading.</p>
-  <section aria-labelledby="flows-h"><h2 id="flows-h">Money moved</h2><div id="flows"></div><div id="stopped"></div></section>
-  <section aria-labelledby="tiers-h"><h2 id="tiers-h">Jobs now</h2><div id="tiers"></div></section>
-  <section aria-labelledby="learned-h"><h2 id="learned-h">Questions learned from broken promises</h2><div id="learned"></div></section>
-  <section aria-labelledby="events-h"><h2 id="events-h">What just happened</h2><div id="events"></div></section>
-  <section aria-labelledby="ledger-h"><h2 id="ledger-h">Work ledger</h2><div id="ledger"></div></section>
+  <ul class="tiles" id="totals"></ul>
+  <div class="split">
+    <section aria-labelledby="flows-h"><h2 id="flows-h">Money moved</h2><div id="flows"></div><div id="stopped"></div></section>
+    <section aria-labelledby="tiers-h"><h2 id="tiers-h">Jobs now</h2><div id="tiers" class="card"></div></section>
+  </div>
+  <details class="fold">
+    <summary>History, learned questions and the sealed record</summary>
+    <section aria-labelledby="events-h"><h2 id="events-h">What just happened</h2><div id="events"></div></section>
+    <section aria-labelledby="learned-h"><h2 id="learned-h">Questions learned from broken promises</h2><div id="learned"></div></section>
+    <section aria-labelledby="ledger-h"><h2 id="ledger-h">Work ledger</h2><div id="ledger"></div></section>
+  </details>
 </main>
-<footer><p>Simulated employers, workers, costs and money. Payments run on a mock of UPI Reserve Pay.</p></footer>
 </body>
 </html>

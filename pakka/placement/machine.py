@@ -1,4 +1,4 @@
-"""Placement state machine (master bible §5 and §6).
+"""Placement state machine.
 
 Event-sourced: every change is an event, written to a hash-chained ledger, and the
 state can be rebuilt by replaying them. The tier is recomputed from facts after each

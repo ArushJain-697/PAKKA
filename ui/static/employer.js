@@ -4,6 +4,8 @@ let latest = null;
 function pick(id) {
   selected = id;
   keepFocus(() => render(latest));
+  // On a phone the job opens below the list, so bring it into view.
+  if (matchMedia("(max-width: 860px)").matches) $("#job-h").scrollIntoView({ block: "start" });
 }
 
 function callView(job) {
@@ -12,8 +14,8 @@ function callView(job) {
   const out = [el("h4", {}, "Check call")];
   if (job.fee) return [el("p", { class: "error" }, "This listing asks the worker for money. It is blocked and will not be called.")];
   if (!call) {
-    return [...out, el("p", {}, "The agent asks the questions a worker hesitates to ask. Type your answers; speech is not built yet."),
-      button("start", "Take the call", () => act("start_call", { listing: id }))];
+    return [...out, el("p", {}, "The agent asks what a worker would hesitate to ask. You type the answers."),
+      button("start", "Take the call", () => act("start_call", { listing: id }), { class: "go" })];
   }
   out.push(el("ol", { class: "turns" }, call.turns.map((turn) =>
     el("li", { class: turn.who }, el("b", {}, turn.who === "agent" ? "PAKKA: " : "You: "), turn.said))));
@@ -65,8 +67,8 @@ function moneyView(job) {
   const id = job.id;
   const out = [el("h4", {}, "Money")];
   if (job.label === "Checked" && job.applied && !job.locked) {
-    out.push(el("p", {}, `Locks ${job.block_days} days' wages in your own account. A block is permission to pay, not payment.`),
-      button("lock", `Approve ${rupees(job.block_needed)} in my UPI app (simulated)`, () => act("lock", { listing: id })));
+    out.push(el("p", {}, `Locks ${job.block_days} days' wages in your own account. A lock is permission to pay, not payment.`),
+      button("lock", `Approve ${rupees(job.block_needed)} in my UPI app (simulated)`, () => act("lock", { listing: id }), { class: "go" }));
   } else if (job.label === "Checked" && !job.applied) {
     out.push(el("p", {}, "No worker has shown interest yet."));
   }
@@ -102,7 +104,7 @@ function moneyView(job) {
     }
   }
   if (job.pay_result) out.push(el("p", { class: "result" }, `Payday result: ${job.pay_result.toLowerCase()}.`));
-  return out;
+  return out.length > 1 ? out : [];
 }
 
 function render(view) {
@@ -117,6 +119,9 @@ function render(view) {
     el("blockquote", {}, job.text),
     el("p", {}, tierMark(job.label), ` ${job.record}`),
     ...callView(job), ...afterCall(job), ...moneyView(job)));
+  // The latest line of the call is the one being answered.
+  const turns = $("#job .turns");
+  if (turns) turns.scrollTop = turns.scrollHeight;
   if (!$("#trade").options.length) {
     $("#trade").replaceChildren(...view.trades.map((t) => el("option", { value: t }, t)));
     $("#place").replaceChildren(...Object.entries(view.places).map(([value, name]) => el("option", { value }, name)));

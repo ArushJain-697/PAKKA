@@ -1,6 +1,11 @@
 let paused = false;
 
 function render(view) {
+  const paid = view.flows.reduce((sum, f) => sum + f.amount, 0);
+  const count = (tier) => view.listings.filter((l) => l.tier === tier).length;
+  $("#totals").replaceChildren(...[[rupees(paid), "paid to workers", "good"], [count("Locked"), "jobs with pay locked"],
+    [count("On hold"), "jobs on hold"], [count("Blocked"), "jobs blocked"]].map(([figure, label, tone]) =>
+    el("li", { class: tone }, el("b", {}, String(figure)), label)));
   $("#flows").replaceChildren(...(view.flows.length
     ? view.flows.map((f) => moneyLine(f.from, f.amount, f.to, { fare: "Fare, paid before travel", salary: "Payday, by UPI" }[f.kind] || "Day wage"))
     : [el("p", { class: "empty" }, "No money has moved yet. Lock wages on the employer screen to start.")]));

@@ -42,6 +42,8 @@ class Journey(unittest.TestCase):
         app.employer_pay_entry("ludhiana", 11000, True)
         self.assertEqual(job(app, "ludhiana")["pay_result"], "SHORT")
         self.assertEqual(job(app, "ludhiana")["label"], "On hold")
+        # Every rupee on the board names who sent it, the payday transfer included.
+        self.assertEqual({f["from"] for f in app.board_view()["flows"]}, {job(app, "ludhiana")["employer"]})
         app.cause("ludhiana", 2, "uniform")
         app.start_call("knitwear")
         self.assertIn("uniform", app.calls["knitwear"].questions[-1].en)

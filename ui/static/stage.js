@@ -53,39 +53,44 @@ function splitView(rows) {
   }));
 }
 
+const ADVANCE = {
+  block: "Lock a week's pay", day1: "Pay the first day", payday: "Run another payday",
+  cause: "Ask why it was short", next_call: "Call the next factory", revoke: "Pull the locked money",
+};
+let upNext = null;
+
 function boardView(state) {
-  const board = $("#board");
-  board.replaceChildren();
-  const tiers = el("ul");
+  upNext = Object.keys(ADVANCE).find((name) => !state.done.includes(name)) || null;
+  for (const item of document.querySelectorAll("[data-at]")) {
+    item.classList.toggle("done", state.done.includes(item.dataset.at));
+    if (item.dataset.at === upNext) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  }
+  $("#said").textContent = state.events.at(-1) || "Ravi has applied to Demo Electricals. The other factory locked pay for another worker a month ago.";
+
+  const jobs = el("ul", undefined, "jobs");
   for (const [name, tier] of Object.entries(state.tiers)) {
-    const item = el("li", `${name}: `);
-    item.append(tierMark(tier), el("span", ` ${state.records[name]}`));
-    tiers.append(item);
+    const item = el("li");
+    item.append(el("span", name), tierMark(tier));
+    // "No finished jobs yet" under every name is noise; a real record is news.
+    if (!state.records[name].startsWith("No finished jobs")) item.append(el("small", state.records[name]));
+    jobs.append(item);
   }
-  board.append(tiers);
-  if (!state.flows.length) board.append(el("p", "No money has moved yet.", "empty"));
-  for (const flow of state.flows) {
+  const money = state.flows.map((flow) => {
     const row = el("div", undefined, "flow");
-    row.append(el("span", flow.from), el("strong", `${rupees(flow.amount)} →`), el("span", flow.to));
-    board.append(row, el("p", flow.note));
-  }
-  if (state.events.length) {
-    const log = el("ol");
-    log.append(...state.events.map((event) => el("li", event)));
-    board.append(el("h3", "What happened"), log);
-  }
-  if (state.questions.length) {
-    board.append(el("h3", "Questions the interview has learned"), ...state.questions.map((q) => el("blockquote", q)));
-  }
-  if (state.ledger.rows) {
-    board.append(el("p", `Work ledger: ${state.ledger.rows} entries, chain ${state.ledger.intact ? "intact" : "broken"}.`));
-    board.append(el("p", state.ledger.head, "hash"));
-  }
-  const needs = { day1: "block", cause: "payday", next_call: "cause", revoke: "block" };
-  for (const button of document.querySelectorAll("[data-step]")) {
-    const step = button.dataset.step;
-    button.disabled = state.done.includes(step) || (needs[step] && !state.done.includes(needs[step]));
-  }
+    row.append(el("span", flow.from), el("strong", `${rupees(flow.amount)} →`), el("span", flow.to), el("small", flow.note));
+    return row;
+  });
+  $("#board").replaceChildren(jobs, ...(money.length ? money : [el("p", "No money has moved to Ravi yet.", "empty")]),
+    el("p", `Sealed record: ${state.ledger.rows} entries, chain ${state.ledger.intact ? "intact" : "broken"}.`, "note"));
+
+  const button = $("#advance");
+  button.disabled = !upNext;
+  button.hidden = !upNext;
+  if (upNext) button.textContent = ADVANCE[upNext];
+  // When the story is over, the way forward is the dark button.
+  $("#onward").classList.toggle("go", !upNext);
+  $("#onward").classList.toggle("big", !upNext);
 }
 
 function fail(target, error) {
@@ -153,9 +158,7 @@ async function step(path, body) {
     $("#status").scrollIntoView();
   }
 }
-for (const button of document.querySelectorAll("[data-step]")) {
-  button.addEventListener("click", () => step("/api/story", { step: button.dataset.step }));
-}
+$("#advance").addEventListener("click", () => { if (upNext) step("/api/story", { step: upNext }); });
 $("#reset").addEventListener("click", () => step("/api/reset", {}));
 
 api("/api/start").then((data) => {

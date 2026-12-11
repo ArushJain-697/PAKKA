@@ -1,0 +1,7 @@
+Archivo (the .woff2 files in this folder), copyright the Archivo Project Authors:
+https://github.com/Omnibus-Type/Archivo
+
+Licensed under the SIL Open Font License, Version 1.1:
+https://openfontlicense.org
+
+Served unchanged, as published by Google Fonts (latin and latin-ext subsets; weights 400, 600, 800).

@@ -22,10 +22,13 @@ from pakka.judwa import story as judwa  # noqa: E402
 
 STATIC = pathlib.Path(__file__).resolve().parent / "static"
 PAGES = ("index", "worker", "employer", "board", "desk", "proof", "stage", "judwa")
-SCRIPTS = ("common", "worker", "employer", "board", "desk", "proof", "stage", "judwa")
-TYPES = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
-         "/judwa.css": ("judwa.css", "text/css")}
+SCRIPTS = ("common", "worker", "employer", "board", "desk", "proof", "stage", "judwa", "nav")
+STYLES = ("base", "landing", "judwa", "style")
+FONTS = tuple(f"archivo-{weight}-{part}" for weight in (400, 600, 800) for part in ("latin", "latin-ext"))
+TYPES = {"/": ("index.html", "text/html"), "/play": ("judwa.html", "text/html")}  # the playground is the twin test
 TYPES.update({f"/{name}": (f"{name}.html", "text/html") for name in PAGES})
+TYPES.update({f"/{name}.css": (f"{name}.css", "text/css") for name in STYLES})
+TYPES.update({f"/fonts/{name}.woff2": (f"fonts/{name}.woff2", "font/woff2") for name in FONTS})
 TYPES.update({f"/{name}.js": (f"{name}.js", "text/javascript") for name in SCRIPTS})
 MAX_BODY = 4096
 MAX_JUDWA_BODY = 16384  # two whole conversations, plus the earlier test it learned from
@@ -205,13 +208,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send(self, status, body, kind):
         self.send_response(status)
-        self.send_header("Content-Type", f"{kind}; charset=utf-8")
+        font = kind.startswith("font/")
+        self.send_header("Content-Type", kind if font else f"{kind}; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Content-Security-Policy", CSP)
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "public, max-age=604800" if font else "no-store")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)

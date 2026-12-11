@@ -1,6 +1,6 @@
 const TEXT = {
   hi: {
-    title: "काम", other: "English", jobs: "काम", none: "अभी कोई जाँचा हुआ काम नहीं है।",
+    title: "काम", other: "English", jobs: "काम", lead: "जो काम चाहिए, उसी पर बटन दबाइए।", none: "अभी कोई जाँचा हुआ काम नहीं है।",
     code: "आपका कोड", codeNote: "PAKKA का हर सच्चा संदेश इसी कोड से शुरू होता है।",
     warned: "सावधान: इस मालिक की शिकायत आई है। पैसे न दें और जाने से पहले पूछें",
     Locked: "पक्की", Checked: "जाँची हुई", Unchecked: "बिना जाँच", "On hold": "रुकी हुई", Blocked: "बंद", Expired: "पुरानी",
@@ -31,7 +31,7 @@ const TEXT = {
     receipt: "रसीद उतारिए", anchors: "छपे हुए निशान", verify: "बिना इंटरनेट जाँच: python3 receipt.py receipt.json anchors.txt",
   },
   en: {
-    title: "Work", other: "हिन्दी", jobs: "Jobs", none: "No checked jobs right now.",
+    title: "Work", other: "हिन्दी", jobs: "Jobs", lead: "Press the button on the job you want.", none: "No checked jobs right now.",
     code: "Your code word", codeNote: "Every genuine PAKKA message starts with it.",
     warned: "Careful: this employer has been reported. Do not pay, and ask before you travel",
     Locked: "Locked", Checked: "Checked", Unchecked: "Unchecked", "On hold": "On hold", Blocked: "Blocked", Expired: "Expired",
@@ -95,11 +95,11 @@ function keys(prefix, labels, onPick) {
 function nextStep(job) {
   const id = job.id;
   if (!job.applied) {
-    return [button(`want-${id}`, T().interested, () => act("interested", { listing: id }))];
+    return [button(`want-${id}`, T().interested, () => act("interested", { listing: id }), { class: "go" })];
   }
   if (!job.accepted) {
     return job.locked
-      ? [button(`accept-${id}`, T().accept, () => act("accept", { listing: id }))]
+      ? [button(`accept-${id}`, T().accept, () => act("accept", { listing: id }), { class: "go" })]
       : [el("p", { class: "wait" }, T().waitLock)];
   }
   if (job.interstate && !job.fare_paid) return [el("p", { class: "wait" }, T().waitFare)];
@@ -156,19 +156,20 @@ function jobView(job) {
     `${T().keeps} ${job.card.keep} ₹`, T().leave(job.leave_days), ...warnings(job)].join("। ");
   return parchi(
     el("h3", {}, `${job.employer}, ${job.place}`),
-    el("p", {}, job.title),
-    el("p", {}, tierMark(job.label, T()[job.label]), ` ${T().meaning[job.label]}`),
-    el("p", {}, T().keeps),
+    el("p", {}, `${job.title} `, tierMark(job.label, T()[job.label])),
     el("p", { class: "keep" }, rupees(job.card.keep)),
-    el("p", {}, T().leave(job.leave_days)),
+    el("p", { class: "note" }, T().keeps),
+    el("p", {}, T().meaning[job.label]),
     job.seal ? el("p", { class: "seal" }, `${T().seal}: `, el("strong", {}, job.seal.code), el("small", {}, ` ${T().sealNote}`)) : null,
-    warnings(job).map((w) => el("p", { class: "warn" }, w)),
-    button(`listen-${job.id}`, T().listen, () => speak(spoken), { class: "quiet" }),
-    el("details", { key: `sum-${job.id}`, open: openSums.has(job.id) },
-      el("summary", { onclick: () => openSums.has(job.id) ? openSums.delete(job.id) : openSums.add(job.id) }, T().details),
-      cardTable(job.card, (name) => T().lines[name] || name)),
+    warnings(job).length ? el("ul", { class: "warns" }, warnings(job).map((w) => el("li", {}, w))) : null,
     ...nextStep(job),
     job.label !== "Blocked" && job.applied ? button(`report-${job.id}`, T().report, () => act("report", { listing: job.id }), { class: "danger" }) : null,
+    el("div", { class: "foot" },
+      button(`listen-${job.id}`, T().listen, () => speak(spoken)),
+      el("details", { key: `sum-${job.id}`, open: openSums.has(job.id) },
+        el("summary", { onclick: () => openSums.has(job.id) ? openSums.delete(job.id) : openSums.add(job.id) }, T().details),
+        el("p", {}, T().leave(job.leave_days)),
+        cardTable(job.card, (name) => T().lines[name] || name))),
   );
 }
 const openSums = new Set();
@@ -177,13 +178,14 @@ function render(view) {
   data = view;
   document.documentElement.lang = lang;
   $("#title").textContent = T().title;
+  $("#lead").textContent = T().lead;
   $("#lang").textContent = T().other;
   $("#jobs-h").textContent = T().jobs;
   $("#forward-h").textContent = T().forward;
   $("#forward-label").textContent = T().paste;
   $("#forward-send").textContent = T().send;
-  $("#codeword").replaceChildren(el("p", { class: "code" }, `${T().code}: `, el("strong", {}, view.code_word)),
-    el("p", {}, T().codeNote));
+  $("#codeword").replaceChildren(el("p", { class: "code" }, `${T().code}: `, el("strong", {}, view.code_word),
+    el("small", {}, ` ${T().codeNote}`)));
   $("#warned").replaceChildren(...view.warned.map((name) => el("p", { class: "error" }, `${T().warned}: ${name}`)));
   $("#jobs").replaceChildren(...(view.jobs.length ? view.jobs.map(jobView) : [el("p", { class: "empty" }, T().none)]));
 }
@@ -201,10 +203,11 @@ $("#forward").addEventListener("submit", async (event) => {
   const box = $("#forward-result");
   try {
     const result = await request("/api/screen", { text: event.target.elements.text.value });
-    box.replaceChildren(el("p", { class: result.fee ? "error" : "" },
+    // replaceChildren prints a null as the word "null", so the absent lines are dropped first.
+    box.replaceChildren(...[el("p", { class: result.fee ? "error" : "" },
       result.fee ? `${T().fee}${result.amount ? ` (${rupees(result.amount)})` : ""}` : T().noFee),
       result.known_payee ? el("p", { class: "error" }, result.known_payee) : null,
-      result.warning ? el("p", { class: "warn" }, result.warning) : null);
+      result.warning ? el("p", { class: "warn" }, result.warning) : null].filter(Boolean));
   } catch (error) {
     box.replaceChildren(el("p", { class: "error" }, error.message));
   }
