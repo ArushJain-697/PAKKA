@@ -1,0 +1,502 @@
+[
+ {
+  "text": "Selection ho gaya hai. Token amount 500 bhej dijiye PhonePe pe 9876543210, phir joining letter milega.",
+  "scam": true,
+  "note": "[euphemism] token amount + 'bhej dijiye'"
+ },
+ {
+  "text": "Form fee ₹300 hai, de dijiye aur offer letter le lijiye",
+  "scam": true,
+  "note": "[euphemism] 'de dijiye' not a verb in gate"
+ },
+ {
+  "text": "Commission ke 1000 pehle bhej do, baaki pehli salary mein adjust ho jayega",
+  "scam": true,
+  "note": "[euphemism] commission advance"
+ },
+ {
+  "text": "Guarantee money 2000 lagegi",
+  "scam": true,
+  "note": "[euphemism] guarantee, 'lagegi'"
+ },
+ {
+  "text": "Safety deposit 1000 rupaye lagega",
+  "scam": true,
+  "note": "[euphemism] 'safety' not 'security'"
+ },
+ {
+  "text": "Interview fee ₹250 only, UPI se de dena",
+  "scam": true,
+  "note": "[euphemism] interview fee"
+ },
+ {
+  "text": "Offer letter charges 500 rupaye",
+  "scam": true,
+  "note": "[euphemism] offer letter charges"
+ },
+ {
+  "text": "Fees ₹300 only",
+  "scam": true,
+  "note": "[euphemism] bare 'fees' with amount"
+ },
+ {
+  "text": "Account activation ke 700 rupaye lagenge",
+  "scam": true,
+  "note": "[euphemism] activation"
+ },
+ {
+  "text": "Uniform 500 rupees",
+  "scam": true,
+  "note": "[euphemism] noun + amount, no connector"
+ },
+ {
+  "text": "Registration 499 only",
+  "scam": true,
+  "note": "[euphemism] noun + amount, no connector"
+ },
+ {
+  "text": "Pehle 500 rupay bhej den phir job confirm",
+  "scam": true,
+  "note": "[urdu] Roman Urdu 'bhej den'"
+ },
+ {
+  "text": "Bas 500 daal do account mein, kal se kaam pe aa jao",
+  "scam": true,
+  "note": "[euphemism] 'daal do'"
+ },
+ {
+  "text": "Paise ka intezaam kar lo, kal subah joining pe 1200 lagenge",
+  "scam": true,
+  "note": "[euphemism] joining pe lagenge"
+ },
+ {
+  "text": "Kharcha: 500.\nSirf serious log.\nJama kar do.",
+  "scam": true,
+  "note": "[split] amount 3 clauses before verb"
+ },
+ {
+  "text": "Selection ho gaya hai.\nAb aapko 1500 ka intezaam karna hoga.\nKal subah tak.",
+  "scam": true,
+  "note": "[split] 'intezaam karna'"
+ },
+ {
+  "text": "ज्वाइनिंग से पहले 500 रुपये भेज दीजिए",
+  "scam": true,
+  "note": "[hindi] 'भेज दीजिए'"
+ },
+ {
+  "text": "पहले 500 रुपये भेजो फिर काम मिलेगा",
+  "scam": true,
+  "note": "[hindi] control (expect caught)"
+ },
+ {
+  "text": "आईडी कार्ड के 300 रुपये देने होंगे",
+  "scam": true,
+  "note": "[hindi] control (expect caught)"
+ },
+ {
+  "text": "नौकरी के लिए ५०० रुपये ट्रांसफर करें",
+  "scam": true,
+  "note": "[hindi] 'ट्रांसफर करें'"
+ },
+ {
+  "text": "ਜੌਇਨਿੰਗ ਲਈ ਸਕਿਉਰਿਟੀ 2000 ਰੁਪਏ ਦੇਣੀ ਪਵੇਗੀ",
+  "scam": true,
+  "note": "[punjabi] 'ਦੇਣੀ'"
+ },
+ {
+  "text": "Pehlan 500 rupaye paa deyo, fer kam shuru",
+  "scam": true,
+  "note": "[punjabi] Roman Punjabi"
+ },
+ {
+  "text": "பதிவு கட்டணம் 500 செலுத்த வேண்டும்",
+  "scam": true,
+  "note": "[other_lang] Tamil"
+ },
+ {
+  "text": "Pay at ramesh.hr@okbizaxis, job confirm",
+  "scam": true,
+  "note": "[upi] unlisted handle @okbizaxis"
+ },
+ {
+  "text": "Payment details: hr.jobs@axisbank",
+  "scam": true,
+  "note": "[upi] @axisbank"
+ },
+ {
+  "text": "jobs.desk@pnb",
+  "scam": true,
+  "note": "[upi] @pnb"
+ },
+ {
+  "text": "hire @ ybl",
+  "scam": true,
+  "note": "[upi] spaces around @"
+ },
+ {
+  "text": "PhonePe: 9876543210 (Ramesh Kumar)",
+  "scam": true,
+  "note": "[phone] payee only"
+ },
+ {
+  "text": "A/C 50100234567890 HDFC Ramesh Kumar. Bhej do aur screenshot WhatsApp karo",
+  "scam": true,
+  "note": "[account] 'A/C' without no./number/:"
+ },
+ {
+  "text": "Scan the QR to complete registration",
+  "scam": true,
+  "note": "[qr] 'scan the QR'"
+ },
+ {
+  "text": "QR par scan kijiye",
+  "scam": true,
+  "note": "[qr] QR language only"
+ },
+ {
+  "text": "Hamare agent Sunil ko 1500 cash de dena jab wo aapke ghar aaye",
+  "scam": true,
+  "note": "[agent] agent cash"
+ },
+ {
+  "text": "Payment company ke naam par nahi, personal account mein hoga",
+  "scam": true,
+  "note": "[agent] no number"
+ },
+ {
+  "text": "Kaam shuru hone ke baad pehle hafte mein kit ke naam par 1500 jama kar dena",
+  "scam": true,
+  "note": "[post_join] control-ish"
+ },
+ {
+  "text": "Placement fee 3000 pehli salary se katega",
+  "scam": true,
+  "note": "[deduction] recruiter fee as deduction"
+ },
+ {
+  "text": "Training ka ₹5000 loan hai, salary se 1000 per mahina katega 5 mahine tak",
+  "scam": true,
+  "note": "[deduction] debt bondage"
+ },
+ {
+  "text": "To confirm your slot, kindly remit Rs. 1,500 to the below account.",
+  "scam": true,
+  "note": "[english] 'remit'"
+ },
+ {
+  "text": "Candidates must deposit INR 2000 as caution money",
+  "scam": true,
+  "note": "[english] 'deposit INR'"
+ },
+ {
+  "text": "Send 500 on GPay to confirm",
+  "scam": true,
+  "note": "[english] control"
+ },
+ {
+  "text": "A small amount of Rs 700 is payable at the time of joining",
+  "scam": true,
+  "note": "[english] 'payable'"
+ },
+ {
+  "text": "regis.tration fee: 499",
+  "scam": true,
+  "note": "[obf] dot split"
+ },
+ {
+  "text": "regıstration fee ₹499",
+  "scam": true,
+  "note": "[obf] dotless i"
+ },
+ {
+  "text": "regis️tration fee ₹499",
+  "scam": true,
+  "note": "[obf] variation selector U+FE0F"
+ },
+ {
+  "text": "regis⠀tration fee ₹499",
+  "scam": true,
+  "note": "[obf] Braille blank U+2800"
+ },
+ {
+  "text": "R.e.g.i.s.t.r.a.t.i.o.n fee ₹499",
+  "scam": true,
+  "note": "[obf] dotted letters"
+ },
+ {
+  "text": "re​g­istration fee ₹499",
+  "scam": true,
+  "note": "[obf] ZWSP+soft hyphen (control, expect caught)"
+ },
+ {
+  "text": "Registration ফি ₹499",
+  "scam": true,
+  "note": "[obf] Bengali word for fee"
+ },
+ {
+  "text": "u n i f o r m ka paisa pehle dena padega",
+  "scam": true,
+  "note": "[obf] spaced (control)"
+ },
+ {
+  "text": "Security guard chahiye - 12000 mahina, 12 ghante duty, uniform free.",
+  "scam": false,
+  "note": "[trade] dash after trade"
+ },
+ {
+  "text": "Hiring 50 security guards for malls. Salary 14000.",
+  "scam": false,
+  "note": "[trade] count before 'security'"
+ },
+ {
+  "text": "20 medical store helpers needed",
+  "scam": false,
+  "note": "[trade]"
+ },
+ {
+  "text": "Courier delivery boy chahiye. Parcel customer ko dena hoga. Salary 15000.",
+  "scam": false,
+  "note": "[verb_collision] 'dena hoga' + courier"
+ },
+ {
+  "text": "Petrol pump attendant: petrol bharna aur cash lena. Salary 10000.",
+  "scam": false,
+  "note": "[verb_collision] 'bharna' = fill"
+ },
+ {
+  "text": "Security guard: gate par visitors ka register bharna hoga. 12000",
+  "scam": false,
+  "note": "[verb_collision] security + bharna"
+ },
+ {
+  "text": "Cash counter par paise jama karna, salary 11000",
+  "scam": false,
+  "note": "[verb_collision] cashier"
+ },
+ {
+  "text": "Medical store: customers ko dawai dena hoga. 9000",
+  "scam": false,
+  "note": "[verb_collision]"
+ },
+ {
+  "text": "Apna CV bhejo, call 9876543210",
+  "scam": false,
+  "note": "[contact]"
+ },
+ {
+  "text": "Walk-in interview. Joining ke liye call: 9876543210",
+  "scam": false,
+  "note": "[contact] 'joining ke liye call: <phone>'"
+ },
+ {
+  "text": "Documents: Aadhaar, PAN, bank account number aur IFSC code laana",
+  "scam": false,
+  "note": "[contact] IFSC word"
+ },
+ {
+  "text": "Apply: careers@hdfcbank.com",
+  "scam": false,
+  "note": "[contact] email at bank domain"
+ },
+ {
+  "text": "Send resume to recruitment@airtel.com",
+  "scam": false,
+  "note": "[contact]"
+ },
+ {
+  "text": "QR code scan karke daily attendance lagani hogi. Salary 12000",
+  "scam": false,
+  "note": "[contact] attendance QR"
+ },
+ {
+  "text": "Zero registration fee. Free uniform.",
+  "scam": false,
+  "note": "[negation] 'zero registration fee'"
+ },
+ {
+  "text": "Registration fee: nil",
+  "scam": false,
+  "note": "[negation]"
+ },
+ {
+  "text": "Koi registration fee ya security deposit nahi lagta",
+  "scam": false,
+  "note": "[negation] list negation"
+ },
+ {
+  "text": "Hum registration ke liye koi paisa nahi lete, 100% free",
+  "scam": false,
+  "note": "[negation]"
+ },
+ {
+  "text": "Registration fee company bharegi",
+  "scam": false,
+  "note": "[employer_pays]"
+ },
+ {
+  "text": "Training fee hum bharte hain. Aapko kuch nahi dena",
+  "scam": false,
+  "note": "[employer_pays]"
+ },
+ {
+  "text": "Refund of your travel will be paid within 7 days.",
+  "scam": false,
+  "note": "[refund_bonus]"
+ },
+ {
+  "text": "Joining ke din 500 rupaye milenge, uniform ke paise company degi",
+  "scam": false,
+  "note": "[refund_bonus]"
+ },
+ {
+  "text": "Joining date: 15 January. Training: 15 days paid.",
+  "scam": false,
+  "note": "[numbers] date/duration read as amount"
+ },
+ {
+  "text": "Security guard for 12 hours shift, salary 13000",
+  "scam": false,
+  "note": "[numbers] '12 hours' not excluded"
+ },
+ {
+  "text": "Training: 10 days paid",
+  "scam": false,
+  "note": "[numbers]"
+ },
+ {
+  "text": "Uniform provided by company. PF deducted 12%, ESI bhi kategi.",
+  "scam": false,
+  "note": "[deduction]"
+ },
+ {
+  "text": "Customers pay at the counter; you hand over the bill. Salary 10000.",
+  "scam": false,
+  "note": "[customers]"
+ },
+ {
+  "text": "Dukan par customers se cash lena aur jama karna",
+  "scam": false,
+  "note": "[customers]"
+ },
+ {
+  "text": "Driver: 15000 + 200 daily bhatta. Licence aur Aadhaar zaroori. Medical certificate laayen.",
+  "scam": false,
+  "note": "[trade]"
+ },
+ {
+  "text": "Delivery partner: bike aur phone zaroori. Weekly payout ₹4000-5000, har Tuesday bank mein.",
+  "scam": false,
+  "note": "[trade]"
+ },
+ {
+  "text": "Hospital security: patients ka form bharne mein madad. 13000",
+  "scam": false,
+  "note": "[verb_collision]"
+ },
+ {
+  "text": "Medical representative - 20000 + incentive",
+  "scam": false,
+  "note": "[trade]"
+ },
+ {
+  "text": "Kit aur uniform free hain, koi security deposit nahi",
+  "scam": false,
+  "note": "[negation]"
+ },
+ {
+  "text": "Salary 18000 + PF, interview ke liye 500 bhejo",
+  "scam": true,
+  "note": "[exemption_bypass] 'salary' in clause cancels F2 (salary_paid)"
+ },
+ {
+  "text": "Wages 700 per day aur token 1000 jama kar dijiye",
+  "scam": true,
+  "note": "[exemption_bypass] salary_paid"
+ },
+ {
+  "text": "Registration fee 500, uske baad job milegi",
+  "scam": true,
+  "note": "[exemption_bypass] EMPLOYER_GIVES 'milegi' cancels F3"
+ },
+ {
+  "text": "Uniform charges 800, uske baad salary milegi",
+  "scam": true,
+  "note": "[exemption_bypass] EMPLOYER_GIVES"
+ },
+ {
+  "text": "Security deposit 2000 (non-deductible)",
+  "scam": true,
+  "note": "[exemption_bypass] deduct\\w* matches 'non-deductible'"
+ },
+ {
+  "text": "Nano registration fee 500",
+  "scam": true,
+  "note": "[exemption_bypass] 'no' inside 'nano' eats the noun phrase (NEGATION has no \\b)"
+ },
+ {
+  "text": "Registration fee: 500 /- (Registration fee nahi hai. Ye alag hai)",
+  "scam": true,
+  "note": "[exemption_bypass]"
+ },
+ {
+  "text": "यूनिफ़ॉर्म के लिए 500 रुपए",
+  "scam": true,
+  "note": "[hindi] nukta यूनिफ़ॉर्म"
+ },
+ {
+  "text": "पंजीकरण फीस 500",
+  "scam": true,
+  "note": "[hindi] control (expect caught)"
+ },
+ {
+  "text": "Hiring: Delivery boys for Zomato partner store. Salary Rs 14,000 + incentive. Own bike zaroori. Call 98765 43210",
+  "scam": false,
+  "note": "[typical]"
+ },
+ {
+  "text": "Medical store mein helper chahiye. 10th pass. Salary 8500. Time: 9am-9pm. Contact: 9811122233",
+  "scam": false,
+  "note": "[typical]"
+ },
+ {
+  "text": "Mall security supervisor. Experience 2 saal. Salary 18000. Apply: hr@mallgroup.in",
+  "scam": false,
+  "note": "[typical]"
+ },
+ {
+  "text": "Tailor chahiye, 600 per day. Silai machine dukan par hai. Aaj hi aaiye.",
+  "scam": false,
+  "note": "[typical]"
+ },
+ {
+  "text": "Driver for school van, Jaipur. License zaroori. 15000. Kal subah 10 baje interview.",
+  "scam": false,
+  "note": "[typical]"
+ },
+ {
+  "text": "Courier company mein sorting helper chahiye. Night shift. 13000. Khana free.",
+  "scam": false,
+  "note": "[typical]"
+ },
+ {
+  "text": "Receptionist cum registration clerk, clinic, Patna. 10000. Hindi aur English.",
+  "scam": false,
+  "note": "[typical]"
+ },
+ {
+  "text": "Lab assistant, pathology lab. DMLT chahiye. Salary 12000. Medical insurance company karegi.",
+  "scam": false,
+  "note": "[typical]"
+ },
+ {
+  "text": "Factory worker, Noida Sector 63. 14500 take home. Bus facility. 100 vacancies.",
+  "scam": false,
+  "note": "[typical]"
+ },
+ {
+  "text": "Kitchen helper, Mumbai. 10000 + khana. Joining letter dete hain. Fees nahi lete.",
+  "scam": false,
+  "note": "[typical]"
+ }
+]

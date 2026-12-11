@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PAKKA: Employer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/common.js" defer></script>
+  <script src="/employer.js" defer></script>
+</head>
+<body class="page-employer">
+<header>
+  <p class="name"><a href="/">PAKKA <span lang="hi">पक्का</span></a></p>
+  <nav aria-label="Screens"><a href="/worker">Worker</a><a href="/employer" aria-current="page">Employer</a><a href="/board">Money board</a><a href="/desk">Review desk</a><a href="/proof">Proof</a><a href="/stage">Stage walkthrough</a></nav>
+</header>
+<main>
+  <h1 id="title">Employer desk</h1>
+  <p id="status" role="status">Loading.</p>
+  <div class="split">
+    <section aria-labelledby="list-h"><h2 id="list-h">Your listings</h2><div id="list"></div></section>
+    <section aria-labelledby="job-h"><h2 id="job-h">Selected listing</h2><div id="job"></div></section>
+  </div>
+  <section aria-labelledby="post-h">
+    <h2 id="post-h">Post a job</h2>
+    <p>There is no field where a worker pays anything. Pay and leave are separate fields so each one can be checked later.</p>
+    <form id="post">
+      <label>Business name <input name="employer" maxlength="40" required></label>
+      <label>Job title <input name="title" maxlength="40" required></label>
+      <label>Trade <select name="trade" id="trade"></select></label>
+      <label>Place <select name="place" id="place"></select></label>
+      <label>Pay in hand each month, rupees <input name="in_hand" type="number" min="1000" max="100000" required></label>
+      <label>Days of festival leave <input name="leave_days" type="number" min="0" max="60" value="0" required></label>
+      <label class="tick"><input type="checkbox" name="room_free"> Room is free</label>
+      <label>Listing text <textarea name="text" rows="3" maxlength="300" required></textarea></label>
+      <label class="tick"><input type="checkbox" name="consent_record" checked> I agree to an AI call that is recorded</label>
+      <button type="submit">Post this job</button>
+    </form>
+    <div id="post-result" aria-live="polite"></div>
+  </section>
+</main>
+<footer><p>Simulated employers, workers, costs and money. Payments run on a mock of UPI Reserve Pay.</p></footer>
+</body>
+</html>

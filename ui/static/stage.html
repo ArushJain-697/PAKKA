@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PAKKA: stage walkthrough</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/stage.js" defer></script>
+</head>
+<body>
+<header>
+  <p class="name">PAKKA <span lang="hi">पक्का</span></p>
+  <p class="note">The three-minute walkthrough. Every employer, worker, cost and rupee here is simulated.</p>
+  <p><a href="/">All screens</a></p>
+  <nav aria-label="Demo steps">
+    <a href="#trap">Identity or money</a>
+    <a href="#call">Employer call</a>
+    <a href="#flow">Where money goes</a>
+    <a href="#forward">Check a message</a>
+  </nav>
+</header>
+<main>
+  <h1>Check the money, not the paper</h1>
+  <p id="status" role="status">Loading the demo listings.</p>
+
+  <section id="trap" aria-labelledby="trap-h">
+    <h2 id="trap-h">Two listings, two kinds of check</h2>
+    <div id="split" class="pair"></div>
+  </section>
+
+  <section id="call" aria-labelledby="call-h">
+    <h2 id="call-h">You are the Ludhiana supervisor</h2>
+    <p>Your listing says ₹14,000 plus overtime, room free. Answer the call honestly. Speech is not built yet, so type the answers.</p>
+    <form id="call-form">
+      <label>Monthly pay in hand, in rupees <input name="in_hand" type="number" min="0" max="100000" value="12000" required></label>
+      <label>Room, light and water charge, in rupees <input name="room_charge" type="number" min="0" max="20000" value="1000" required></label>
+      <label>Days of leave in the first 8 weeks <input name="leave_days" type="number" min="0" max="60" value="0" required></label>
+      <label class="tick"><input name="fee" type="checkbox"> The worker pays something before the first salary</label>
+      <label class="tick"><input name="confirmed" type="checkbox" checked> I confirm the pay figure when it is read back</label>
+      <button type="submit">Finish the call</button>
+    </form>
+    <div id="call-result" aria-live="polite"><p class="empty">No call made yet.</p></div>
+  </section>
+
+  <section id="flow" aria-labelledby="flow-h">
+    <h2 id="flow-h">Where the money goes</h2>
+    <p>Run the steps in order. Time is fast-forwarded.</p>
+    <div class="steps">
+      <button type="button" data-step="block">Block a week's wages</button>
+      <button type="button" data-step="day1">Pay day 1</button>
+      <button type="button" data-step="payday">Run Sunil's payday</button>
+      <button type="button" data-step="cause">Ask why it was short</button>
+      <button type="button" data-step="next_call">Call the next factory</button>
+      <button type="button" data-step="revoke">Employer revokes the block</button>
+      <button type="button" id="reset" class="quiet">Start again</button>
+    </div>
+    <div id="board" aria-live="polite"></div>
+  </section>
+
+  <section id="home" aria-labelledby="home-h">
+    <h2 id="home-h">The job near home: what stays in hand</h2>
+    <div id="home-card"></div>
+  </section>
+
+  <section id="forward" aria-labelledby="forward-h">
+    <h2 id="forward-h">Check a message before you pay</h2>
+    <form id="forward-form">
+      <label>Paste the message
+        <textarea name="text" rows="3" maxlength="1000" required>Joining ke liye registration fees 499 bhejo</textarea>
+      </label>
+      <button type="submit">Check this message</button>
+    </form>
+    <div id="forward-result" aria-live="polite"><p class="empty">Nothing checked yet.</p></div>
+  </section>
+</main>
+<footer>
+  <p>Payments run on a mock that follows UPI Reserve Pay rules. A block is permission to pay, not payment.</p>
+</footer>
+</body>
+</html>
