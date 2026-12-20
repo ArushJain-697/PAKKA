@@ -4,9 +4,9 @@ function render(view) {
     el("blockquote", {}, h.text),
     el("ul", {}, h.why.map((w) => el("li", {}, w))),
     el("div", { class: "row" },
-      button(`uphold-${h.id}`, "Uphold: block it", () => act("review", { listing: h.id, upheld: true }), { class: "danger" }),
-      button(`clear-${h.id}`, "Clear: nothing wrong found", () => act("review", { listing: h.id, upheld: false }), { class: "quiet" }))))
-    : [el("p", { class: "empty" }, "Nothing is on hold. A job lands here when someone says the worker must pay, or a worker reports it.")]));
+      button(`uphold-${h.id}`, "Block this job", () => act("review", { listing: h.id, upheld: true }), { class: "danger" }),
+      button(`clear-${h.id}`, "Clear the report", () => act("review", { listing: h.id, upheld: false }), { class: "quiet" }))))
+    : [el("p", { class: "empty" }, "No jobs need a decision. Reported jobs will appear here.")]));
   $("#disputes").replaceChildren(...(view.disputes.length ? view.disputes.map((d) => parchi(
     el("h3", {}, `${d.employer}: ${d.title}`),
     el("p", {}, `The employer disputed day ${d.day}. Decide whether the worker is paid for it.`),

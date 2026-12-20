@@ -15,7 +15,7 @@
 <aside class="side">
   <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
   <nav aria-label="Demo">
-    <a href="/play">The test</a>
+    <a href="/play">Your job</a>
     <a href="/stage">Locked pay</a>
     <a href="/proof" aria-current="page">Proof</a>
   </nav>
@@ -32,15 +32,31 @@
 </aside>
 
 <main>
-  <h1 id="title">What we measured, and what we have not.</h1>
-  <p class="lead">Small tests that we ran ourselves. Read the red one too.</p>
-  <ul class="tiles">
-    <li class="good"><b>0 of 9</b>bad jobs got through when both applicants asked</li>
-    <li><b>5 of 5</b>differences by sex were seen. One applicant alone sees 1 at most</li>
-    <li><b>13 of 80</b>scam texts our fee reader missed in a blind round</li>
-    <li class="bad"><b>0</b>real employers tested so far</li>
-  </ul>
-  <p class="next"><a class="btn go big" href="/play">Run the test again</a></p>
+  <h1 id="title">What a second applicant changes.</h1>
+  <p class="lead">We tested ten scripted employers. Nine had a problem; one was honest.</p>
+  <div class="proof-layout">
+    <figure class="proof-chart">
+      <figcaption>Problem jobs that got through, out of nine</figcaption>
+      <ol class="bars">
+        <li><span>Only read the ad</span><b>9</b><div class="bar-track" aria-hidden="true"><span class="bar-nine"></span></div></li>
+        <li><span>Only Suraj asks</span><b>4</b><div class="bar-track" aria-hidden="true"><span class="bar-four"></span></div></li>
+        <li><span>Only Suman asks</span><b>1</b><div class="bar-track" aria-hidden="true"><span class="bar-one"></span></div></li>
+        <li class="both"><span>Both applicants ask</span><b>0</b></li>
+      </ol>
+      <p class="chart-note">From our scripted tests. The honest employer passed all four checks.</p>
+    </figure>
+    <div class="proof-limits">
+      <h2>A useful test. Still a prototype.</h2>
+      <p>We wrote the employers' replies and the rules. This shows why two applicants help; it does not measure performance on real employers.</p>
+      <div class="blind-result">
+        <h3>A separate check of the fee reader</h3>
+        <p><strong>13 of 80</strong> scam messages missed.<br><strong>5 of 80</strong> honest messages blocked.</p>
+      </div>
+      <p>Those messages were written without seeing the rules. We fixed the errors afterwards; the updated rules need a fresh test.</p>
+      <p class="plain-limit">No real employer has been tested yet.</p>
+    </div>
+  </div>
+  <p class="next"><a class="btn go big" href="/play">Try your own job</a><a class="btn quiet" href="/judwa">Run the two-applicant example</a></p>
 
   <details class="fold">
     <summary>How these were measured</summary>
@@ -53,7 +69,7 @@
   </details>
 
   <details class="fold">
-    <summary>Every table</summary>
+    <summary>Detailed test results</summary>
     <section>
       <p id="status" role="status">Loading.</p>
       <div id="proof"></div>

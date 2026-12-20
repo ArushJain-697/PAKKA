@@ -15,7 +15,7 @@
 <aside class="side">
   <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
   <nav aria-label="Demo">
-    <a href="/play">The test</a>
+    <a href="/play">Your job</a>
     <a href="/stage">Locked pay</a>
     <a href="/proof">Proof</a>
   </nav>
@@ -33,13 +33,16 @@
 
 <main>
   <div class="head">
-    <h1 id="title">Work</h1>
+    <h1 id="title">Find work</h1>
     <button type="button" id="lang">हिन्दी</button>
   </div>
   <p class="lead" id="lead"></p>
   <p id="status" role="status">Loading.</p>
   <div id="warned"></div>
-  <section aria-labelledby="jobs-h"><h2 id="jobs-h" class="sr">Jobs</h2><div id="jobs" class="jobs-grid"></div></section>
+  <div class="worker-layout">
+    <section aria-labelledby="jobs-h"><h2 id="jobs-h">Choose a job</h2><div id="job-list" class="worker-job-list"></div></section>
+    <section aria-label="Selected job"><div id="jobs"></div></section>
+  </div>
   <div id="codeword"></div>
   <details class="fold">
     <summary id="forward-h">Check a message</summary>

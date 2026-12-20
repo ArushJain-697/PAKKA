@@ -72,7 +72,7 @@ def _clean_answers(listing):
 
 
 class Service:
-    def __init__(self):
+    def __init__(self, seeded=True):
         self.partner = MockPartner()
         self.anchors = anchor.AnchorLog()
         self.platform = Platform(self.partner, anchors=self.anchors)
@@ -83,10 +83,11 @@ class Service:
         self.said = {}
         self.paydays = {}
         self.next_listing = 1
-        for listing in SEED:
-            self._add(dict(listing))
-        self.calls["electricals"] = call = _clean_answers(self.info["electricals"])
-        self._finish_call("electricals", call)
+        if seeded:
+            for listing in SEED:
+                self._add(dict(listing))
+            self.calls["electricals"] = call = _clean_answers(self.info["electricals"])
+            self._finish_call("electricals", call)
 
     # --- actions -------------------------------------------------------------
 

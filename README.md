@@ -1,26 +1,98 @@
 # PAKKA
 
-We apply for the job before you do.
+**Pakka asks recruiters about a job before a worker pays or travels.** It follows up on hidden charges,
+changed promises and joining conditions, then saves a brief that a worker or placement officer can act on.
+A second applicant can reveal different terms. A refusal leaves the check incomplete; a clean call does not certify the job.
 
-Two applicants who do not exist, Suraj and Suman, ask an employer the same four questions before a real worker sees
-the job. A fee or a rule by sex blocks the job, different answers hold it, and an unanswered question never clears it.
-A job that passes must still lock a week's pay, and PAKKA follows what it promised until the worker is paid.
-In this prototype the test and the money steps run separately, with simulated money.
+This is a Tech4Bharat prototype. The primary demo is an unscripted, opt-in voice roleplay: a judge plays the recruiter.
+Pakka identifies itself as an AI assistant asking for an invented applicant. Worker phone callbacks can be explicitly requested for consenting participants once configured; the app does not dial the employer in the offer.
 
-This is our prototype for Tech4Bharat problem 8.2. Live demo: https://pakka-demo-1hou.onrender.com (a free host, so
-the first visit can take a minute to wake). Everything runs on Python 3 with the standard library, so nothing needs
-installing.
-
-## Try the test
+## Start here
 
 ```bash
 python3 ui/server.py
 ```
 
-Open http://127.0.0.1:8765/play. It is four steps with one button each: the ad, the two applicants, the verdict,
-then your turn to answer as the employer.
+Open http://127.0.0.1:8765/call. Python uses only the standard library; the pinned Bolna browser SDK is included locally.
+Without provider settings, the UI explains that calling is not connected. It does not substitute a scripted conversation.
+
+**Bolna + Sarvam is the default. OpenAI is optional.** Follow [the voice setup guide](docs/VOICE_SETUP.md), which includes
+the exact agent prompt and model settings. Add `BOLNA_API_KEY`, `BOLNA_AGENT_ID` and `SARVAM_API_KEY` to the local `.env`.
+Public demos also require `PAKKA_CALL_CODE`. `python3 -m pakka.call.setup` reports missing names without printing secrets.
+
+No live Bolna/Sarvam conversation has been validated in this build. Provider access, configured agent settings and a
+real rehearsal are required. The previously hosted demo is an older build; these changes have not been deployed.
+
+## The judge's demo
+
+1. Play the recruiter. Keep or edit the invented ad, select an applicant, and agree to audio processing.
+2. Speak in a language configured on the Bolna agent. Introduce a condition that is absent from the ad, explain an honest offer, or refuse.
+3. End the call. Pakka reviews the recorded conversation and produces a saved brief with quotes, concerns and missing answers.
+4. Download the readable brief or reopen its saved link. Try the other applicant to compare their offers.
+
+The goal is to uncover conditions before someone commits money or travel, not to interrogate a recruiter or guess
+whether they are a fraudster. A hidden deposit is worth checking even when both applicants hear the same story.
+The demo should be judged on its follow-up question and its handling of uncertainty, not on matching two salary numbers.
+
+## What the software does
+
+- Python checks consent, access and rate limits, creates a SQLite record, and mints a single-use Bolna browser session.
+- Bolna runs the live conversation with the configured Sarvam speech and conversation models.
+- Python retrieves the completed call directly from Bolna. It rejects a mismatched call or agent ID and does not accept
+  browser-submitted transcripts or verdicts for this provider.
+- Sarvam interprets the transcript, including the ad and the earlier applicant's call when supplied. Python validates
+  the review against the saved recruiter quotes, sets a conservative outcome and builds the brief. Quote validation
+  prevents unsupported citations; it does not establish that the model's interpretation is correct.
+- SQLite preserves the call, transcript and review. Pending transcripts can be fetched again, failures remain incomplete,
+  completed reviews are reused, and rejected model output never becomes a finding.
+
+Call records are private by link, not by sign-in. Helper records require a separate code on a public host. A person must check transcription and interpretation errors. This prototype
+does not verify employer identity or block an external job board. Provider-side spending and
+duration limits, durable hosted storage and a Zoom rehearsal are covered in [VOICE_SETUP.md](docs/VOICE_SETUP.md).
+
+The optional OpenAI adapter remains available with `PAKKA_VOICE_PROVIDER=openai` and `OPENAI_API_KEY`. It uses the older
+browser-relayed transcript route, rather than fetching a Bolna call record. Its model settings are in `.env.example`.
+
+## Help a worker through joining
+
+Open `/help`. A placement officer, CSC operator or community volunteer can:
+
+1. Save an offer, preferred spoken language and permission without creating a worker account.
+2. Start a recruiter roleplay from that offer, or copy a judge invitation. The call returns to the same worker record.
+3. Prepare a translated update from the reviewed call, synthesize it through Sarvam and download the audio. Eleven language choices are wired; each needs a real language rehearsal.
+4. Request a Bolna callback to a consenting Indian mobile number. This uses a separate worker agent and never starts automatically. The saved provider transcript is available to the helper.
+5. Assign a person, next action and date; record independent checks, including the official NCS route when affiliation is claimed.
+6. Schedule joining and first-payday check-ins, then record the worker's own words about accommodation, deductions, original documents and wages. A concern reopens follow-up.
+
+See [worker support setup](docs/WORKER_SUPPORT_SETUP.md) and the [ten-minute pitch](docs/PITCH_SCRIPT.md).
+Add `PAKKA_DESK_CODE` before public use. Phone callbacks also need `BOLNA_WORKER_AGENT_ID` and a usable outbound number in the Bolna account; `BOLNA_FROM_NUMBER` is optional when its default works.
+Reminders are due-date entries for the helper, not an automatic dialler or SMS service. This build does not provide inbound IVR or missed-call intake. Audio can be downloaded for later; the helper desk itself requires connectivity.
+The shared helper code is prototype access control, not staff accounts, roles or a government deployment. Use invented personal details in the demo and durable SQLite storage on any public host.
+
+The job-to-payday workflow and scripted two-applicant comparison below are **separate earlier experiments**.
+All their payments are simulated. They are not part of the voice-call flow.
+
+## Try the job-to-payday flow
+
+```bash
+python3 ui/server.py
+```
+
+Open http://127.0.0.1:8765/play. Create a job with your own pay and terms, then type the employer's answers.
+A fee blocks the job. A lower confirmed wage blocks it until the offer is corrected. On a checked job,
+show interest, reserve the first six days' pay, accept, record work, and enter both sides' payday answers.
+Try paying ₹1,000 less than the remaining salary: the server calculates the shortfall, holds the job,
+and includes it in the downloadable worker record. Cash reports remain unverified.
+
+Each run is isolated and saved in `data/demo.sqlite3`. Refreshing or restarting the server keeps it.
+`PAKKA_DEMO_DB` changes the database path. The browser remembers a link to the most recent run.
+The server checks which actions are allowed, rejects stale updates, and deduplicates retried actions.
+SQLite stores commands; the server replays them through the existing rules and simulated partner.
+Replay must not be connected to a real payment provider.
+
+The two-applicant example is at `/judwa`: the ad, two applicants, result, then editable replies.
 `python3 -m pakka.judwa.bench` shows what one applicant misses. The employer and replies are simulated, the chat is
-typed, and no language model is used yet.
+typed, and that example does not use a language model.
 
 ## Where it sits
 
@@ -53,16 +125,36 @@ Then open http://127.0.0.1:8765. Employers, workers, costs and money are simulat
 | Screen | Who it is for |
 |---|---|
 | `/` | The landing page: what PAKKA does, in one screen, and the way into the demo |
-| `/play` | The test: the two applicants in four steps (also at `/judwa`) |
+| `/call` | Play the recruiter in an unscripted browser voice roleplay; API access required |
+| `/play` | Create a job and follow its saved check, agreement, daily wages and payday |
+| `/judwa` | The separate two-applicant example with editable replies |
 | `/worker` | The worker: English or Hindi, read aloud by the device, answers as numbered keys, receipt download |
 | `/employer` | The employer: post, take the check call, lock wages, pay fare, days and payday |
 | `/board` | The audience: every rupee drawn towards the worker, tiers, learned questions, ledger and anchors |
 | `/desk` | A person at a JanAI Café or PAKKA: holds, reports, disputed days and queued calls |
-| `/proof` | Four figures, then what `metrics.json` measures and what it does not |
+| `/proof` | The four ways of checking a job, the limits of the tests, and detailed results |
 | `/stage` | Locked pay: the scripted walkthrough, one button at a time |
 
-The menu shows the test, locked pay and proof; the other four screens sit under Full app. There is no sign-in and
-nothing is saved: restarting the server resets everything. `DESIGN.md` holds the visual direction.
+The main demo leads into the recruiter call, with earlier examples in a separate disclosure. The other desks contain seeded
+examples and keep their own in-memory state; restarting resets those examples. They do not show saved `/play`
+runs. There is no sign-in; anyone with a run's URL on this server can read or change it. Use invented data.
+`DESIGN.md` holds the visual direction.
+
+The worker view shows one selected job at a time. The pay walkthrough shows the current event, with payment
+records and additional examples in expandable sections. The prototype uses the pitch's Archivo font,
+off-white background and ink text, with red reserved for findings.
+
+Browser regression checks are in `tests/browser_check.cjs`. They use an existing `playwright-core` installation
+and Chromium, separately from the app's standard-library runtime. Start the demo, then run
+`node tests/browser_check.cjs`; set `PLAYWRIGHT_MODULE` and `BROWSER_PATH` if those tools are installed elsewhere.
+`node tests/browser_journey.cjs` checks custom runs, changed wages, fees, both payday outcomes, response-loss retries,
+downloads and responsive states. It uses the same environment variables. The example-screen checks reset example
+data; the journey checks create saved test runs. The design review is in `anti-slop/UI_REVIEW.md`.
+
+`tests/browser_bolna.cjs` checks the primary call flow with simulated Bolna/Sarvam responses and real HTTP/SQLite:
+late transcripts, server-only review, refusal, retry after failure, readable downloads and responsive layouts.
+`tests/browser_voice.cjs` checks the optional OpenAI adapter. Both use the same Playwright settings, start isolated
+local fixture servers, and never call a real provider. Voice UI evidence is in `anti-slop/CALL_REVIEW.md`.
 
 ```bash
 python3 -m unittest
@@ -154,7 +246,7 @@ seen. The rules as they stand now have not been blind-tested.
 - There is no sign-in. Every action on every screen is open to whoever sits at the machine. A real deployment needs
   the employer's UPI mandate to identify them and the worker's phone number to identify the worker before the desk
   and employer actions are exposed.
-- The call takes typed text. There is no speech or telephony.
+- The original job-to-payday call takes typed text. `/call` adds a browser voice integration, pending live API testing. There is no telephone/PSTN integration.
 - `pakka/lock/mock_partner.py` follows published UPI Reserve Pay rules as described in vendor documents. Those need
   checking against NPCI's circulars before anyone relies on them.
 - The gate is rules, not a model, and has measurable error rates. The held-out texts were written by the same author as
@@ -167,8 +259,9 @@ seen. The rules as they stand now have not been blind-tested.
   against about 2% of established ones, so a new employer is flagged four times as often, and the ranking penalty for
   new employers is capped for that reason.
 - Vouching has no desk workflow yet, and a vouch's weight cannot yet be vested over time.
-- State lives in memory and is lost on restart. The anchor log is a local file, not a public one. Receipts are only as
-  good as where the anchors are published.
+- Saved `/play` runs survive process restarts in SQLite; example desks still use memory. A host with an ephemeral
+  filesystem can lose the database when redeployed unless `PAKKA_DEMO_DB` points to a persistent disk.
+  The anchor log is local, not publicly published. Receipts are only as good as where the anchors are published.
 - The second voter is a character n-gram classifier trained on generated text, and it is not wired into the live
   listing flow. There is no AI-only baseline (B2) until a model is chosen.
 - No designer has reviewed the screens and no real worker has used them. The Hindi needs a native speaker to check

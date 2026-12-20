@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>PAKKA: the test</title>
+  <title>PAKKA: test a job</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/base.css">
   <link rel="stylesheet" href="/judwa.css">
@@ -14,112 +14,121 @@
 <aside class="side">
   <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
   <nav aria-label="Demo">
-    <a href="/play" aria-current="page">The test</a>
+    <a href="/judwa" aria-current="page">Two applicants</a>
     <a href="/stage">Locked pay</a>
     <a href="/proof">Proof</a>
   </nav>
   <details>
     <summary>Full app</summary>
     <nav aria-label="Full app">
-      <a href="/employer">Employer</a>
-      <a href="/worker">Worker</a>
-      <a href="/board">Money board</a>
-      <a href="/desk">Review desk</a>
+      <a href="/play">Try your own job</a>
+      <a href="/employer">Employer</a><a href="/worker">Worker</a>
+      <a href="/board">Money board</a><a href="/desk">Review desk</a>
     </nav>
   </details>
   <p class="sim">Everything here is simulated</p>
 </aside>
-
 <main>
   <div class="bar">
     <ol class="steps" aria-label="Steps of the test">
       <li><button type="button" data-go="1" aria-current="step"><b>1</b><span>The ad</span></button></li>
-      <li><button type="button" data-go="2"><b>2</b><span>We apply</span></button></li>
-      <li><button type="button" data-go="3"><b>3</b><span>Verdict</span></button></li>
-      <li><button type="button" data-go="4"><b>4</b><span>You try</span></button></li>
+      <li><button type="button" data-go="2"><b>2</b><span>Two applicants</span></button></li>
+      <li><button type="button" data-go="3"><b>3</b><span>The result</span></button></li>
+      <li><button type="button" data-go="4"><b>4</b><span>Your turn</span></button></li>
     </ol>
-    <div class="prefs">
-      <button type="button" id="lang">हिन्दी</button>
-      <button type="button" id="sound" aria-pressed="true">Voice on</button>
-    </div>
+    <div class="prefs"><button type="button" id="lang" aria-label="Show replies in Hindi">हिन्दी</button></div>
   </div>
-  <p id="error" role="alert"></p>
+  <div id="error" role="alert" hidden><p id="error-message"></p><button type="button" id="retry">Try again</button></div>
 
   <section class="step" data-step="1" aria-labelledby="s1">
-    <h1 id="s1" tabindex="-1">This job looks fine.</h1>
-    <div class="two">
-      <article class="card ad">
-        <p class="tag">Job ad</p>
-        <h2 id="employer"></h2>
-        <p class="adtext" id="adtext">Loading the job ad.</p>
-        <p class="contact" id="contact"></p>
+    <h1 id="s1" tabindex="-1">Looks like a good job.</h1>
+    <p class="intro">Let's find out what the employer actually promises.</p>
+    <div class="ad-layout">
+      <article class="job-slip">
+        <div class="slip-top"><span>Job listing</span><span>Demo example</span></div>
+        <div class="slip-body">
+          <h2>Packing work</h2>
+          <p id="employer">Loading the employer…</p>
+          <p class="ad-pay"><strong id="ad-pay">₹14,000</strong><span>per month</span></p>
+          <p id="adtext">Loading the job ad…</p>
+        </div>
+        <p class="slip-bottom" id="contact"></p>
       </article>
-      <ul class="checks">
-        <li><span aria-hidden="true">✓</span>Registered company</li>
-        <li><span aria-hidden="true">✓</span>No fee in the ad</li>
-        <li class="so">A normal check would pass it.</li>
-      </ul>
+      <div class="ad-note">
+        <h2>What the ad doesn't tell us</h2>
+        <p>Will everyone get the same pay?<br>Will a fee come up later?</p>
+        <p class="note-bottom">Suraj and Suman will ask the same four questions. Both applicants are invented.</p>
+      </div>
     </div>
-    <div class="next dock"><button type="button" class="go big" id="start">Apply as a man and a woman</button></div>
+    <div class="next dock"><button type="button" class="go big" id="start" disabled>Loading the job…</button><span class="action-note">No typing needed</span></div>
   </section>
 
   <section class="step" data-step="2" aria-labelledby="s2" hidden>
-    <h1 id="s2" tabindex="-1">So we ask first. Twice.</h1>
+    <h1 id="s2" tabindex="-1">One job. Two conversations.</h1>
+    <p class="intro">Same questions. Same employer. Read the replies side by side.</p>
     <table class="sheet heard">
-      <thead><tr><th scope="col">We ask</th><th scope="col">Suraj <small>a man</small></th><th scope="col">Suman <small>a woman</small></th></tr></thead>
+      <caption class="sr">The advertised terms compared with replies to Suraj and Suman</caption>
+      <thead><tr><th scope="col">What we ask</th><th scope="col">Suraj <small>A man applies</small></th><th scope="col">Suman <small>A woman applies</small></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
-    <div class="dock">
-      <p class="banner" id="banner" role="status"></p>
-      <div class="next"><button type="button" class="go big" id="to-verdict">Skip to the verdict</button></div>
-    </div>
+    <details class="reply-detail"><summary>Read the exact replies</summary><div id="reply-lines"></div></details>
+    <p class="banner" id="banner" role="status" aria-live="polite"></p>
+    <div class="next dock"><button type="button" class="go big" id="to-verdict">Ask Suman the same questions</button></div>
   </section>
 
   <section class="step" data-step="3" aria-labelledby="stamp" hidden>
-    <div class="two result">
-      <div class="card verdict" id="verdict">
+    <div class="result">
+      <div class="verdict" id="verdict">
+        <p class="eyebrow">The result</p>
         <h1 id="stamp" tabindex="-1"></h1>
         <p id="meaning"></p>
         <ul id="findings"></ul>
         <details id="more" hidden><summary></summary><ul></ul></details>
       </div>
-      <div class="card hears">
-        <p class="tag">The worker hears</p>
+      <div class="worker-note">
+        <h2>What the worker hears</h2>
         <p lang="hi" id="line-hi"></p>
         <p id="line-en"></p>
-        <button type="button" id="speak">Read it aloud</button>
+        <button type="button" id="speak">Listen in Hindi</button>
+        <p class="voice-note" id="voice-note" role="status"></p>
       </div>
     </div>
-    <h2 class="sub">Then the scammer tries again</h2>
-    <div class="tricks">
-      <div><button type="button" id="again">New company name, same phone</button><p id="again-result" role="status"></p></div>
-      <div><button type="button" id="tamper">Quietly edit the record</button><p id="seal" role="status"></p></div>
-    </div>
-    <div class="next dock"><button type="button" class="go big" id="to-try">Now you be the employer</button></div>
+    <details class="follow-up" id="follow-up">
+      <summary>What if the employer tries again?</summary>
+      <div class="tricks">
+        <div><button type="button" id="again">Change the company name</button><p id="again-result" role="status"></p></div>
+        <div><button type="button" id="tamper">Change a saved answer</button><p id="seal" role="status"></p></div>
+      </div>
+    </details>
+    <div class="next dock"><button type="button" class="go big" id="to-try">Try your own answers</button><span class="action-note">You play the employer</span></div>
   </section>
 
   <section class="step" data-step="4" aria-labelledby="s4" hidden>
-    <h1 id="s4" tabindex="-1">You are the employer. Try to pass.</h1>
-    <div class="live" id="live" role="status"><strong id="live-word">Checking</strong><span id="live-why"></span></div>
-    <table class="sheet pick">
-      <thead><tr><th scope="col">They ask</th><th scope="col">You tell Suraj <small>a man</small></th><th scope="col">You tell Suman <small>a woman</small></th></tr></thead>
-      <tbody id="picks"></tbody>
-    </table>
+    <h1 id="s4" tabindex="-1">Your answers. Our check.</h1>
+    <p class="intro">Start with matching answers. Change a reply and see what happens.</p>
+    <div class="question-nav" role="group" aria-label="Choose a question">
+      <button type="button" data-question="vacancy" aria-pressed="false">Job open</button>
+      <button type="button" data-question="pay" aria-pressed="true">Pay</button>
+      <button type="button" data-question="cuts" aria-pressed="false">Deductions</button>
+      <button type="button" data-question="fee" aria-pressed="false">Joining fee</button>
+    </div>
+    <div class="answer-workspace">
+      <h2 id="pick-question">How much is the monthly pay?</h2>
+      <div class="pick" id="picks"></div>
+      <div class="live" id="live" role="status" aria-live="polite"><strong id="live-word">Checking…</strong><span id="live-why"></span></div>
+    </div>
     <details class="typing">
-      <summary>Or type your own words</summary>
+      <summary>Write an answer instead</summary>
       <form id="typed">
-        <label>To <select name="who"><option value="suraj">Suraj</option><option value="suman">Suman</option></select></label>
-        <label>About <select name="goal"><option value="vacancy">Job open?</option><option value="pay">Pay in hand?</option><option value="cuts">Anything cut?</option><option value="fee">Anything to pay?</option></select></label>
-        <label class="wide">Your words (Hinglish works best) <input name="reply" maxlength="300" autocomplete="off" required></label>
-        <button>Say it</button>
+        <label>Reply to <select name="who"><option value="suraj">Suraj</option><option value="suman">Suman</option></select></label>
+        <label>Question <select name="goal"><option value="vacancy">Job open?</option><option value="pay" selected>Monthly pay?</option><option value="cuts">Any deductions?</option><option value="fee">Joining fee?</option></select></label>
+        <label class="wide">Your reply <input name="reply" maxlength="300" autocomplete="off" required aria-describedby="reply-hint"></label>
+        <button>Check this reply</button>
+        <p class="form-hint" id="reply-hint">Use Hindi written in English letters, like “14000 haath mein”.</p>
       </form>
     </details>
-    <div class="next dock">
-      <a class="btn go big" href="/stage">Next: how pay is locked</a>
-      <button type="button" id="reset">Start over</button>
-    </div>
+    <div class="next dock"><a class="btn go big" href="/stage">See how pay is protected</a><button type="button" class="quiet" id="reset">Start over</button></div>
   </section>
-
   <p class="honest" id="honest"></p>
 </main>
 </body>

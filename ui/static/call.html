@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play the recruiter. Have an unscripted conversation with Pakka about an invented job.">
+  <title>Take the call · PAKKA</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/call.css">
+  <script src="/bolna-web-call-3.2.0.js" defer></script>
+  <script src="/call.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="call-header">
+  <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
+  <span>Recruiter roleplay</span>
+</header>
+<main id="main" class="call-page">
+  <a id="worker-record-link" class="back-link" hidden>← Return to the worker record</a>
+  <section id="setup" aria-labelledby="title">
+    <p class="eyebrow">We ask before a worker takes the risk.</p>
+    <h1 id="title" tabindex="-1">You’re the recruiter.</h1>
+    <p class="intro">Pakka calls to check what a job really involves before a worker pays or travels. For this demo, you answer as the recruiter.</p>
+    <p id="worker-record-note" class="hint" hidden>This call will be saved with the worker's offer. Suraj and Suman remain invented roleplay applicants.</p>
+    <form id="call-form">
+      <div class="job-slip">
+        <div class="slip-head"><span>Your invented job ad</span><span>No real applicants</span></div>
+        <p id="ad-preview">Packing work in Ludhiana. ₹14,000 a month in hand. Free room. No joining fee.</p>
+        <details id="edit-ad">
+          <summary>Change the ad</summary>
+          <label for="job">What does the job promise?</label>
+          <textarea id="job" maxlength="1000" rows="3" required>Packing work in Ludhiana. ₹14,000 a month in hand. Free room. No joining fee.</textarea>
+        </details>
+      </div>
+      <fieldset id="applicants">
+        <legend>Pakka will ask for</legend>
+        <div class="applicant-options">
+          <label><input type="radio" name="applicant" value="suraj" checked><span>Suraj<small>Man · 22 · ITI trained</small></span></label>
+          <label><input type="radio" name="applicant" value="suman"><span>Suman<small>Woman · 22 · ITI trained</small></span></label>
+        </div>
+        <p class="hint">Same training and experience. A second call can reveal different terms.</p>
+      </fieldset>
+      <div id="code-field" hidden><label for="access-code">Demo access code</label><input id="access-code" type="password" autocomplete="off" maxlength="100"></div>
+      <label class="consent"><input id="consent" type="checkbox" required><span>I agree to this roleplay. <span id="processors">Bolna and Sarvam</span> will process the conversation; Pakka will save the transcript and review. Use invented details.</span></label>
+      <button id="start" class="go big" disabled>Checking calling…</button>
+      <p class="hint">Ask to use a language enabled for this demo. Up to 2½ minutes. Headphones help on Zoom.</p>
+    </form>
+    <div id="setup-status" class="setup-status" role="status" hidden></div>
+    <details id="host-setup" hidden>
+      <summary>Set up calling</summary>
+      <p id="setup-instructions">On the server, fill in <code>.env</code> using the settings in <code>.env.example</code>. Follow <code>docs/VOICE_SETUP.md</code> to configure the Bolna agent, then restart.</p>
+      <p id="missing-settings"></p>
+      <p>Provider access and a live rehearsal are still required. Keep API keys on the server; judges only need the demo access code.</p>
+      <button type="button" class="quiet" id="recheck">Check connection setup</button>
+    </details>
+    <details class="demo-challenge">
+      <summary>Give Pakka a difficult call</summary>
+      <p>Answer in your own words. Introduce a deposit, change a condition, correct a misunderstanding, or end the conversation. Nothing you say has been chosen in advance.</p>
+      <p>A good result explains the concern with your words. A refusal should leave questions open. An honest answer should not become a false accusation.</p>
+    </details>
+  </section>
+
+  <section id="conversation" aria-labelledby="call-title" hidden>
+    <div class="call-meta"><p id="call-status" role="status">Connecting…</p><span id="timer" aria-label="Call duration">0:00</span></div>
+    <h1 id="call-title" tabindex="-1">Pakka is calling.</h1>
+    <p id="call-for" class="intro"></p>
+    <div class="current-speech" aria-live="polite" aria-atomic="true">
+      <p id="speaker" class="eyebrow">Pakka</p>
+      <p id="spoken">Allow your microphone when the browser asks.</p>
+    </div>
+    <div class="call-actions">
+      <button id="mute" type="button" aria-pressed="false" disabled>Mute microphone</button>
+      <button id="end" type="button" class="danger">Cancel call</button>
+    </div>
+    <button id="play-audio" type="button" class="quiet" hidden>Enable call audio</button>
+    <p class="hint">You can interrupt. Pakka will listen.</p>
+  </section>
+
+  <section id="result" aria-labelledby="result-title" hidden>
+    <p class="eyebrow" id="result-person"></p>
+    <h1 id="result-title" tabindex="-1"></h1>
+    <p id="result-message" class="intro"></p>
+    <div id="findings"></div>
+    <section class="next-step" aria-labelledby="next-title">
+      <h2 id="next-title">Before the worker decides</h2>
+      <ul id="next-steps"></ul>
+      <details id="unanswered-section" hidden><summary>Still unanswered</summary><ul id="unanswered"></ul></details>
+    </section>
+    <p class="review-limit">AI review of a roleplay. Transcripts can mishear speech; a person must check any finding. This does not certify or blacklist a recruiter.</p>
+    <p id="record-source" class="hint"></p>
+    <div class="result-actions">
+      <button id="retry-review" class="go big" type="button" hidden>Finish the review</button>
+      <button id="again" class="go big" type="button">Try the other applicant</button>
+      <button id="download-brief" class="quiet" type="button">Download call brief</button>
+    </div>
+    <details><summary>Technical record</summary><button id="download" class="quiet" type="button">Download call record</button></details>
+  </section>
+
+  <p id="error" role="alert" hidden></p>
+  <details id="transcript-section" hidden>
+    <summary>What was said <span id="saved-state"></span></summary>
+    <ol id="transcript"></ol>
+  </details>
+  <details id="earlier-section" hidden>
+    <summary>Earlier call in this browser</summary>
+    <div id="earlier"></div>
+  </details>
+  <footer class="call-footer">
+    <p>No phone number needed. This call happens in your browser.</p>
+    <button id="share" type="button" class="quiet">Copy invitation link</button>
+    <p id="share-status" role="status"></p>
+    <a href="/judwa">View the separate scripted example</a>
+  </footer>
+</main>
+<audio id="remote-audio" autoplay></audio>
+</body>
+</html>

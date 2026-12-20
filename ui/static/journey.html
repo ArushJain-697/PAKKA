@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PAKKA: your job, from offer to payday</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/journey.css">
+  <script src="/common.js" defer></script>
+  <script src="/journey.js" defer></script>
+  <script src="/nav.js" defer></script>
+</head>
+<body class="app page-journey">
+<aside class="side">
+  <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
+  <nav aria-label="Demo">
+    <a href="/play" aria-current="page">Your job</a>
+    <a href="/judwa">Two applicants</a>
+    <a href="/proof">Results</a>
+  </nav>
+  <details>
+    <summary>Examples</summary>
+    <nav aria-label="Full app">
+      <a href="/stage">Pay walkthrough</a>
+      <a href="/employer">Employer desk</a>
+      <a href="/worker">Worker desk</a>
+      <a href="/board">Money board</a>
+      <a href="/desk">Review desk</a>
+    </nav>
+  </details>
+  <p class="sim">Simulated payments</p>
+</aside>
+<main>
+  <div class="head journey-heading">
+    <div><h1 id="title">From offer to payday.</h1><p class="lead" id="intro">Create a job. Give the employer’s answers. See what reaches the worker.</p></div>
+    <button id="new-job" type="button" class="quiet" hidden>Another job</button>
+  </div>
+  <p id="status" role="status" tabindex="-1"></p>
+  <div id="workspace" aria-busy="true"><p>Opening your workspace…</p></div>
+  <p class="prototype-note">You play both sides. Answers are typed; payments are simulated. No real employer is contacted.</p>
+</main>
+</body>
+</html>

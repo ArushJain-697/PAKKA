@@ -15,7 +15,7 @@
 <aside class="side">
   <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
   <nav aria-label="Demo">
-    <a href="/play">The test</a>
+    <a href="/play">Your job</a>
     <a href="/stage">Locked pay</a>
     <a href="/proof">Proof</a>
   </nav>
@@ -33,19 +33,22 @@
 
 <main>
   <div class="head">
-    <h1 id="title">Money only moves to the worker.</h1>
+    <h1 id="title">Follow the money.</h1>
     <button type="button" id="pause" aria-pressed="false">Pause updates</button>
   </div>
+  <p class="lead">Payments from employers to workers, as they happen in the demo.</p>
   <p id="status" role="status">Loading.</p>
   <ul class="tiles" id="totals"></ul>
   <div class="split">
     <section aria-labelledby="flows-h"><h2 id="flows-h">Money moved</h2><div id="flows"></div><div id="stopped"></div></section>
     <section aria-labelledby="tiers-h"><h2 id="tiers-h">Jobs now</h2><div id="tiers" class="card"></div></section>
   </div>
+  <details class="fold"><summary>Saved records and questions for the next job</summary>
   <div class="split memory">
     <section aria-labelledby="learned-h"><h2 id="learned-h">Questions learned from broken promises</h2><div id="learned"></div></section>
     <section aria-labelledby="ledger-h"><h2 id="ledger-h">Sealed record</h2><div id="ledger"></div></section>
   </div>
+  </details>
   <details class="fold">
     <summary>What just happened</summary>
     <section aria-label="What just happened"><div id="events"></div></section>

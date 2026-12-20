@@ -1,9 +1,31 @@
 "use strict";
-// "Full app" sits open beside the page on a wide screen. On a phone it is a menu above the bottom bar, shut until asked for.
 (() => {
+  const main = document.querySelector("main");
+  const handsOn = document.body.classList.contains("page-journey");
+  document.querySelector(".sim").textContent = handsOn ? "Simulated payments" : "Example demo";
+  main.id = "main";
+  const skip = document.createElement("a");
+  skip.href = "#main";
+  skip.className = "skip";
+  skip.textContent = "Skip to content";
+  document.body.prepend(skip);
+  const current = document.querySelector('.side [aria-current="page"]');
+  const header = document.createElement("header");
+  header.className = "page-context";
+  const context = document.createElement("span");
+  context.textContent = `${handsOn ? 'Hands-on demo' : 'Example demo'} / ${current?.textContent || 'The test'}`;
+  const prototype = document.createElement("span");
+  prototype.className = "prototype";
+  prototype.textContent = "Prototype · simulated";
+  header.append(context, prototype);
+  main.prepend(header);
+  const footer = document.createElement("footer");
+  footer.className = "page-foot";
+  footer.textContent = "PAKKA · A worker should never have to pay for a job.";
+  main.append(footer);
   const more = document.querySelector(".side details");
   const phone = matchMedia("(max-width: 860px)");
-  const settle = () => { more.open = !phone.matches; };
+  const settle = () => { more.open = !phone.matches && Boolean(more.querySelector('[aria-current="page"]')); };
   phone.addEventListener("change", settle);
   document.addEventListener("click", (event) => { if (phone.matches && !more.contains(event.target)) more.open = false; });
   document.addEventListener("keydown", (event) => {

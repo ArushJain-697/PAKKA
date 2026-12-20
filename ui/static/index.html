@@ -3,79 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>PAKKA: we apply for the job before you do</title>
+  <meta name="description" content="Pakka asks recruiters about pay, fees and joining conditions before a worker pays or travels. Try an unscripted voice call.">
+  <title>PAKKA · We call before you commit</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/base.css">
   <link rel="stylesheet" href="/landing.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
-    <nav aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="/proof">Proof</a>
-      <a class="btn go" href="/play">Open the demo</a>
-    </nav>
+    <nav aria-label="Main"><a href="/help">Help a worker</a><a href="/call">Try a call</a></nav>
   </div>
 </header>
-
-<main class="landing">
+<main class="landing" id="main">
   <section class="hero" aria-labelledby="h">
     <div class="wrap">
       <div>
-        <p class="tag">Tech4Bharat · Problem 8.2 · rural youth and work</p>
-        <h1 id="h">We apply for the job <em>before you do.</em></h1>
-        <p class="lead">Two applicants who do not exist ask the employer first. If the answers go wrong, you never make the trip.</p>
+        <p class="eyebrow">Recruiter checks · Prototype</p>
+        <h1 id="h">We call <em>before you commit.</em></h1>
+        <p class="lead">Pakka asks the recruiter about pay, fees and joining conditions. Find out what needs checking before a worker pays or travels.</p>
         <div class="cta">
-          <a class="btn go big" href="/play">See it work in 1 minute</a>
+          <a class="btn go big" href="/call">Play the recruiter</a>
+          <small>A real voice connection, once configured. You decide what to say.</small>
         </div>
       </div>
-      <figure class="shot">
-        <figcaption>One job. Two applicants. (simulated)</figcaption>
-        <table>
-          <thead><tr><th scope="col"><span class="sr">Question</span></th><th scope="col">A man heard</th><th scope="col">A woman heard</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Pay in hand?</th><td>₹14,000</td><td class="bad">₹11,000</td></tr>
-            <tr><th scope="row">Anything to pay?</th><td>No</td><td class="bad">₹1,500</td></tr>
-          </tbody>
-        </table>
-        <p class="stamp"><b>Blocked</b> <span>The ad alone looked fine.</span></p>
+      <figure class="job-preview">
+        <figcaption class="preview-head"><span>What a call can uncover</span><span>Illustration</span></figcaption>
+        <div class="preview-job">
+          <p class="eyebrow">The job ad</p>
+          <h2>₹14,000 a month.<br>Free room. No joining fee.</h2>
+        </div>
+        <div class="preview-conversation">
+          <p class="eyebrow">Then, on the call</p>
+          <blockquote>“It’s not a fee. Just send a deposit to reserve your seat.”</blockquote>
+          <p class="follow-up"><strong>Pakka asks</strong> “Does the worker have to pay it before joining?”</p>
+        </div>
+        <div class="preview-result"><strong>Check before paying</strong><p>A refundable deposit still puts the worker’s money at risk.</p></div>
       </figure>
     </div>
   </section>
-
-  <section class="band dark" id="how" aria-labelledby="how-h">
-    <div class="wrap">
-      <h2 id="how-h">How it works</h2>
-      <ol class="three">
-        <li><b>1</b><h3>We apply</h3><p>A man and a woman, both invented.</p></li>
-        <li><b>2</b><h3>We compare</h3><p>Fixed rules, no language model.</p></li>
-        <li><b>3</b><h3>The worker hears why</h3><p>One spoken line in Hindi.</p></li>
+  <div class="wrap">
+    <section class="how" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">From a job ad to a better-informed decision.</h2>
+      <ol>
+        <li><span>01</span><h3>Bring the promise.</h3><p>Start with what the job ad says about pay and conditions.</p></li>
+        <li><span>02</span><h3>Let Pakka ask.</h3><p>The assistant listens, follows up, and can ask again for a second applicant.</p></li>
+        <li><span>03</span><h3>Keep the answers.</h3><p>Get a saved brief with the recruiter’s words, concerns and unanswered questions.</p></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="band proofband" aria-labelledby="proof-h">
-    <div class="wrap">
-      <h2 id="proof-h">Bad jobs that still get through, out of 9</h2>
-      <ul class="tiles">
-        <li class="worst"><b>9</b>if you only read the ad</li>
-        <li><b>4</b>if only a man applies</li>
-        <li><b>1</b>if only a woman applies</li>
-        <li class="best"><b>0</b>when both apply</li>
-      </ul>
-      <p class="small">Our own 10 scripted employers. No real employer tested yet. <a href="/proof">All numbers</a></p>
-    </div>
-  </section>
-
-  <section class="band end">
-    <div class="wrap">
-      <h2>Try to fool it.</h2>
-      <a class="btn go big" href="/play">Open the demo</a>
-    </div>
-  </section>
+      <details><summary>Who helps the worker after the call?</summary><p>A placement officer, CSC operator or community volunteer can save an offer, prepare a spoken update, assign a follow-up and record what happened after joining. The worker needs no account. A concern needs a person’s review; a hang-up leaves the check unfinished.</p><a href="/help">Open the helper desk →</a><p>Phone callbacks to consenting participants need a separate Bolna worker agent. No employer is called automatically, and a completed review does not certify the job.</p></details>
+      <details><summary>What is happening behind the call?</summary><p>Bolna connects the conversation using Sarvam speech and a configured conversation model. Pakka’s Python server fetches the completed transcript, asks Sarvam to review it, checks the supporting quotes and saves the result. Your answers determine the review.</p><p>The live demo needs provider credentials and a rehearsal. There is no prerecorded conversation standing in for it.</p></details>
+    </section>
+    <details class="older-examples"><summary>Earlier prototype examples</summary><nav aria-label="Earlier examples"><a href="/judwa">Scripted two-applicant comparison</a><a href="/play">Simulated job-to-payday flow</a></nav><p>These are separate experiments, not the live call.</p></details>
+  </div>
 </main>
-<footer class="foot"><div class="wrap">A prototype. No real jobs, employers, money or phone calls.</div></footer>
+<footer class="landing-foot wrap">Tech4Bharat · Prototype with invented jobs and applicants. Real phone callbacks require the recipient’s permission.</footer>
 </body>
 </html>

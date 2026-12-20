@@ -54,6 +54,8 @@ def _yesno_opening(text):
 
 
 def _days_stated(text):
+    if re.fullmatch(r"\d{1,2}", text) and int(text) <= 60:
+        return int(text)
     if _NO.search(text) and ("chhutti" in text or "leave" in text):
         return 0
     found = re.search(r"(?<![\d.])(\d{1,2})(?![\d.])\s*(?:din|days?)", text)
@@ -71,14 +73,14 @@ def _days_any(text):
 
 def _only_amount(text):
     """For a charge: exactly one figure, or a plain "no"."""
-    values = {int(n) for n in _NUMBER.findall(text) if int(n) >= 50}
+    values = {int(n) for n in _NUMBER.findall(text) if int(n) == 0 or int(n) >= 50}
     if not values and _NO.search(text):
         return 0
     return values.pop() if len(values) == 1 else None
 
 
 def _last_amount(text):
-    values = [int(n) for n in _NUMBER.findall(text) if int(n) >= 50]
+    values = [int(n) for n in _NUMBER.findall(text) if int(n) == 0 or int(n) >= 50]
     if values:
         return values[-1]
     return 0 if _NO.search(text) else None

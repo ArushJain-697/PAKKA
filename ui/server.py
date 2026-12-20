@@ -1,4 +1,4 @@
-"""Demo server. Binds to 127.0.0.1 unless a public host name is set; state lives in memory.
+"""Demo server. Saved runs use SQLite; the older example desks use shared memory.
 
 There is no sign-in, so the server refuses any request whose Host or Origin is not this machine.
 That stops a web page on another site from driving it through DNS rebinding.
@@ -11,25 +11,30 @@ import sys
 import threading
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from pakka.app.service import ERRORS, Service  # noqa: E402
+from pakka.app.runs import MissingRun, Runs, StaleRun  # noqa: E402
+from pakka.call.live import Calls, CallMissing, VoiceAccess, VoiceUnavailable, availability, load_env  # noqa: E402
+from pakka.call.outreach import readiness  # noqa: E402
+from pakka.app.support import Support, authorize  # noqa: E402
 from pakka.demo import scenario  # noqa: E402
 from pakka.gate.rules import check  # noqa: E402
 from pakka.judwa import story as judwa  # noqa: E402
 
 STATIC = pathlib.Path(__file__).resolve().parent / "static"
-PAGES = ("index", "worker", "employer", "board", "desk", "proof", "stage", "judwa")
-SCRIPTS = ("common", "worker", "employer", "board", "desk", "proof", "stage", "judwa", "nav")
-STYLES = ("base", "landing", "judwa", "style")
+PAGES = ("index", "worker", "employer", "board", "desk", "proof", "stage", "judwa", "journey", "call", "help")
+SCRIPTS = ("common", "worker", "employer", "board", "desk", "proof", "stage", "judwa", "nav", "journey", "call", "help")
+STYLES = ("base", "landing", "judwa", "style", "journey", "call", "help")
 FONTS = tuple(f"archivo-{weight}-{part}" for weight in (400, 600, 800) for part in ("latin", "latin-ext"))
-TYPES = {"/": ("index.html", "text/html"), "/play": ("judwa.html", "text/html")}  # the playground is the twin test
+TYPES = {"/": ("index.html", "text/html"), "/play": ("journey.html", "text/html")}
 TYPES.update({f"/{name}": (f"{name}.html", "text/html") for name in PAGES})
 TYPES.update({f"/{name}.css": (f"{name}.css", "text/css") for name in STYLES})
 TYPES.update({f"/fonts/{name}.woff2": (f"fonts/{name}.woff2", "font/woff2") for name in FONTS})
 TYPES.update({f"/{name}.js": (f"{name}.js", "text/javascript") for name in SCRIPTS})
+TYPES["/bolna-web-call-3.2.0.js"] = ("bolna-web-call-3.2.0.js", "text/javascript")
 MAX_BODY = 4096
 MAX_JUDWA_BODY = 16384  # two whole conversations, plus the earlier test it learned from
 MAX_CONNECTIONS = 64
@@ -38,7 +43,12 @@ SLOTS = threading.BoundedSemaphore(MAX_CONNECTIONS)
 LOCK = threading.Lock()
 story = scenario.Story()
 app = Service()
-CSP = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+runs = Runs(os.environ.get("PAKKA_DEMO_DB", str(STATIC.parents[1] / "data" / "demo.sqlite3")))
+calls = Calls(os.environ.get("PAKKA_DEMO_DB", str(STATIC.parents[1] / "data" / "demo.sqlite3")))
+support = Support(calls.path, calls)
+load_env(STATIC.parents[1] / ".env")
+CSP = ("default-src 'self'; connect-src 'self' wss://*.bolna.ai; img-src 'self' data:; "
+       "media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 
 
 def words(data, key, limit=600):
@@ -133,12 +143,28 @@ class Handler(BaseHTTPRequestHandler):
             elif route == "/api/anchors":
                 with LOCK:
                     self._send(200, app.anchors_text().encode(), "text/plain")
+            elif route == "/api/run":
+                run_id = parse_qs(urlsplit(self.path).query).get("id", [""])[0]
+                self._json(runs.read(run_id))
+            elif route == "/api/voice/status":
+                self._json(availability(self.server.scheme == "https"))
+            elif route == "/api/support/status":
+                self._json({**readiness(), "requires_code": bool(os.environ.get("PAKKA_DESK_CODE", "").strip()),
+                            "available": self.server.scheme != "https" or bool(os.environ.get("PAKKA_DESK_CODE", "").strip())})
+            elif route == "/api/support/invite":
+                self._json(support.invited_offer(parse_qs(urlsplit(self.path).query).get("id", [""])[0]))
+            elif route == "/api/voice/record":
+                self._json(calls.read(parse_qs(urlsplit(self.path).query).get("id", [""])[0]))
             elif route == "/api/start":
                 with LOCK:
                     self._json({"split": scenario.split_screen(), "home": scenario.home_card(),
                                 "story": story.state()})
             else:
                 self._json({"error": "not found"}, 404)
+        except (MissingRun, CallMissing) as error:
+            self._json({"error": str(error)}, 404)
+        except ValueError as error:
+            self._json({"error": str(error)}, 400)
         except Exception:  # a bug here must still answer, not drop the connection
             traceback.print_exc()
             self._json({"error": "the server could not show that"}, 500)
@@ -156,11 +182,26 @@ class Handler(BaseHTTPRequestHandler):
         route = urlsplit(self.path).path
         try:
             length = int(self.headers.get("Content-Length", 0))
-            if not 0 <= length <= (MAX_JUDWA_BODY if route == "/api/judwa" else MAX_BODY):
+            limit = 40000 if route.startswith("/api/voice/") else 16000 if route == "/api/support" else MAX_JUDWA_BODY if route == "/api/judwa" else MAX_BODY
+            if not 0 <= length <= limit:
                 raise ValueError("message too long")
             data = json.loads(self.rfile.read(length) or b"{}")
             if not isinstance(data, dict):
                 raise ValueError("expected an object")
+            if route == "/api/voice/start":
+                if data.get("worker_invite"):
+                    return self._json(support.start_invited(data, self.server.scheme == "https"))
+                if data.get("case_id"):
+                    authorize(self.headers.get("X-Pakka-Desk-Code", ""), self.server.scheme == "https")
+                    return self._json(support.start_call(data, self.server.scheme == "https"))
+                return self._json(calls.start(data, self.server.scheme == "https"))
+            if route == "/api/support":
+                authorize(self.headers.get("X-Pakka-Desk-Code", ""), self.server.scheme == "https")
+                return self._json(support.command(data))
+            if route == "/api/voice/event":
+                return self._json(calls.command(data))
+            if route == "/api/voice/review":
+                return self._json(calls.refresh(data.get("id")))
             with LOCK:
                 if route == "/api/call":
                     result = scenario.supervisor_call(
@@ -179,6 +220,8 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError("unknown action")
                     handler(data)
                     result = {"ok": True}
+                elif route == "/api/run":
+                    result = runs.command(data)
                 elif route == "/api/judwa":
                     result = judwa.state(str(data.get("listing")), data.get("threads"), data.get("history"),
                                          flag(data, "tamper"))
@@ -197,6 +240,14 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     return self._json({"error": "not found"}, 404)
             self._json(result)
+        except StaleRun as error:
+            self._json({"error": str(error)}, 409)
+        except VoiceUnavailable as error:
+            self._json({"error": str(error)}, 503)
+        except VoiceAccess as error:
+            self._json({"error": str(error)}, 403)
+        except CallMissing as error:
+            self._json({"error": str(error)}, 404)
         except (*ERRORS, json.JSONDecodeError) as error:
             self._json({"error": str(error)}, 400)
         except Exception:  # a bug here must still answer, not drop the connection

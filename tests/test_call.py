@@ -33,6 +33,14 @@ GOOD = {
 
 
 class Extract(unittest.TestCase):
+    def test_typed_numbers_for_leave_and_free_room(self):
+        for days in (0, 5, 60):
+            self.assertEqual(extract("days", str(days)), (days, True))
+        self.assertEqual(extract("charge", "0"), (0, True))
+        for text in ("61", "1.5", "5 or 10", "0.5"):
+            self.assertFalse(extract("days", text)[1], text)
+        self.assertFalse(extract("charge", "0 or 1000")[1])
+
     def test_pay_ignores_cuts(self):
         self.assertEqual(extract("money", "12000 haath mein, 1000 bijli ka katega"), (12000, True))
 

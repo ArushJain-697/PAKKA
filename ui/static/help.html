@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Help a worker check an offer, hear the result and follow up after joining.">
+  <title>Help a worker · PAKKA</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/help.css">
+  <script src="/help.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="help-header">
+  <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
+  <nav aria-label="Helper navigation"><a href="/help" id="all-cases">Worker records</a><button id="lock" class="quiet" hidden>Lock desk</button></nav>
+</header>
+<main id="main" class="help-page">
+  <p id="notice" class="hint">Helper desk · Prototype. Use invented worker details for the demo.</p>
+  <p id="error" role="alert" hidden></p>
+  <p id="feedback" role="status"></p>
+  <section id="unlock" hidden aria-labelledby="unlock-title">
+    <h1 id="unlock-title">Open the helper desk.</h1>
+    <p class="intro">Worker records need a separate access code from the recruiter demo.</p>
+    <form id="unlock-form"><label for="desk-code">Helper access code</label><input id="desk-code" type="password" autocomplete="off" required maxlength="200"><button class="go">Open records</button></form>
+  </section>
+  <section id="home" hidden aria-labelledby="home-title">
+    <div class="page-heading"><div><p class="eyebrow">From the offer to first payday</p><h1 id="home-title" tabindex="-1">Stay with the worker.</h1></div><button class="go" id="new-case">Help someone check a job</button></div>
+    <p class="intro">Save the offer, ask what needs checking, and leave a clear next step.</p>
+    <div class="list-tools"><label for="case-filter">Show records</label><select id="case-filter"><option value="open">Needs follow-up or being checked</option><option value="due">Follow-ups due</option><option value="all">All saved records</option><option value="completed">Review completed</option></select></div>
+    <div id="case-list" aria-live="polite"></div>
+  </section>
+  <section id="intake" hidden aria-labelledby="intake-title">
+    <p class="eyebrow" id="intake-progress">1 of 3 · The worker</p>
+    <h1 id="intake-title" tabindex="-1">Who are you helping?</h1>
+    <p class="intro">The worker does not need an account or a smartphone.</p>
+    <form id="intake-form">
+      <fieldset data-intake="0"><legend class="sr-only">Worker details</legend>
+        <label for="worker-name">Name or alias</label><input id="worker-name" name="worker" maxlength="80" autocomplete="off" required>
+        <label for="language">Language for the spoken update</label><select id="language" name="language" required></select>
+        <p class="hint">The helper screens stay in English. Audio uses Sarvam when connected.</p>
+        <label for="home-district">Home district and state <span class="optional">optional</span></label><input id="home-district" name="home" maxlength="160">
+      </fieldset>
+      <fieldset data-intake="1" hidden disabled><legend class="sr-only">Job offer</legend>
+        <label for="job-offer">What was the worker promised?</label><textarea id="job-offer" name="job" rows="5" maxlength="1000" placeholder="Paste the offer, or write down what the worker was told." required></textarea>
+        <label for="job-place">Job district and state <span class="optional">optional</span></label><input id="job-place" name="destination" maxlength="160">
+        <label class="check"><input id="ncs-claimed" name="ncs_claimed" type="checkbox"><span>The offer claims to be from National Career Service (NCS).</span></label>
+        <p class="hint">A government name or logo does not verify the offer.</p>
+      </fieldset>
+      <fieldset data-intake="2" hidden disabled><legend class="sr-only">Helper and permission</legend>
+        <div class="form-row"><div><label for="helper-name">Your name</label><input id="helper-name" name="helper" maxlength="80" required></div><div><label for="helper-role">You are helping as a</label><select id="helper-role" name="helper_role"><option value="placement">Placement officer</option><option value="csc">CSC operator</option><option value="volunteer">Community volunteer</option><option value="other">Other helper</option></select></div></div>
+        <details><summary>Add a phone number for callbacks</summary><label for="worker-phone">Worker's mobile number</label><input id="worker-phone" name="phone" type="tel" maxlength="40" autocomplete="off" inputmode="tel"><p class="hint">Optional. Use a number whose owner has agreed. Saving it does not place a call.</p></details>
+        <label class="check"><input id="save-consent" name="consent" type="checkbox" required><span>I have permission to save this offer and follow-up notes. I explained that AI calls and spoken messages use Bolna and Sarvam.</span></label>
+        <label class="check"><input id="followup-consent" name="followup_consent" type="checkbox"><span>The worker also agrees to follow-up after joining.</span></label>
+        <p class="hint">Do not enter Aadhaar, bank details or identity documents.</p>
+      </fieldset>
+      <div class="actions"><button type="button" class="quiet" id="intake-back">Cancel</button><button class="go" id="intake-next">Continue</button></div>
+    </form>
+  </section>
+  <section id="record" hidden aria-labelledby="worker-title">
+    <a class="back-link" href="/help">← Worker records</a>
+    <div class="record-heading"><div><p class="eyebrow" id="case-place"></p><h1 id="worker-title" tabindex="-1"></h1></div><p id="case-status" class="record-status"></p></div>
+    <p id="case-next" class="intro"></p>
+    <nav class="task-nav" aria-label="Worker record tasks">
+      <button data-tab="offer" aria-current="step">Check offer</button><button data-tab="message">Tell worker</button><button data-tab="plan">Follow up</button><button data-tab="after">After joining</button>
+    </nav>
+    <section id="offer-panel" class="task-panel" aria-labelledby="offer-title">
+      <h2 id="offer-title" tabindex="-1">Start with the promise.</h2>
+      <div class="offer-slip"><p class="eyebrow">The saved offer</p><p id="saved-offer"></p></div>
+      <div id="call-summary"></div>
+      <a id="start-call" class="btn go" href="/call">Check it in a recruiter roleplay</a>
+      <p class="hint">A consenting participant plays the recruiter. This does not call the employer in the offer.</p>
+      <details><summary>Let a judge take the call in their browser</summary><p>The invitation shows only the saved offer. The judge's call returns to this record; they cannot open the helper desk.</p><button id="invite-recruiter" type="button">Copy recruiter invitation</button><p id="invite-status" class="hint" role="status"></p><button id="refresh-record" type="button" class="quiet">Refresh this worker record</button></details>
+      <aside id="ncs-route" class="ncs-route" hidden><h3>Check the NCS claim independently.</h3><p>NCS says its services are free. Use its official website or helpline to ask about a claimed connection.</p><div class="actions"><a href="https://www.ncs.gov.in/" target="_blank" rel="noopener noreferrer">Open official NCS website ↗</a><a href="tel:1514">Call NCS: 1514</a></div><p class="hint">Pakka is not connected to NCS. Opening the website does not verify this employer.</p></aside>
+      <details id="independent-check"><summary>Record what a person checked</summary>
+        <form id="check-form"><label for="check-method">How did you check?</label><select id="check-method"><option value="employer">Employer contacted independently</option><option value="written_offer">Written offer checked</option><option value="ncs">NCS website or helpline</option><option value="other">Another source</option></select>
+          <label for="check-by">Checked by</label><input id="check-by" maxlength="80" required>
+          <label for="check-note">What did you learn? What remains open?</label><textarea id="check-note" maxlength="1200" rows="3" required></textarea>
+          <label for="check-reference">Reference or contact route <span class="optional">optional</span></label><input id="check-reference" maxlength="300"><button class="go">Save this check</button>
+        </form>
+      </details>
+      <details><summary>Saved calls and independent checks</summary><div id="evidence-list"></div></details>
+    </section>
+    <section id="message-panel" class="task-panel" hidden aria-labelledby="message-title">
+      <h2 id="message-title" tabindex="-1">Let the worker hear it.</h2>
+      <p id="message-intro" class="intro"></p>
+      <button id="prepare-message" class="go">Prepare the worker's message</button>
+      <p id="message-state" class="hint"></p>
+      <div id="message-content" hidden><p id="translated-message" class="spoken-message"></p><p class="hint" id="translation-notice"></p>
+        <details><summary>Original message</summary><p id="original-message" class="preserve"></p></details>
+        <button id="speak-message" class="go">Make spoken message</button>
+        <audio id="worker-audio" controls preload="none" hidden></audio><a id="download-audio" class="back-link" hidden>Download audio for later</a>
+      </div>
+      <details id="phone-section"><summary>Call an ordinary phone</summary>
+        <p>No smartphone or worker app is needed to receive the call. A helper requests it here.</p>
+        <p id="phone-setup" class="hint"></p><p id="phone-number"></p>
+        <details><summary>Add or update callback permission</summary><form id="contact-form"><label for="contact-phone">Worker's mobile number</label><input id="contact-phone" type="tel" maxlength="40"><label class="check"><input id="contact-consent" type="checkbox" required><span>I have permission to save this number.</span></label><label class="check"><input id="contact-followup" type="checkbox"><span>The worker agrees to follow-up calls.</span></label><button>Save callback details</button></form></details>
+        <form id="callback-form"><label class="check"><input id="callback-consent" type="checkbox" required><span>The owner of this number requested this call and agrees to AI audio processing and a saved transcript.</span></label><label class="check"><input id="callback-checked" type="checkbox" required><span>I checked the message in the worker's language.</span></label><button id="callback-start" class="go">Call this number now</button></form>
+        <p class="hint">This places a real, chargeable call when configured. It never calls automatically.</p>
+        <div id="callbacks"></div>
+      </details>
+    </section>
+    <section id="plan-panel" class="task-panel" hidden aria-labelledby="plan-title">
+      <h2 id="plan-title" tabindex="-1">Who takes the next step?</h2>
+      <form id="plan-form"><div class="form-row"><div><label for="plan-helper">Person responsible</label><input id="plan-helper" maxlength="80" required></div><div><label for="plan-due">Follow up by <span class="optional">optional</span></label><input id="plan-due" type="date"></div></div>
+        <label for="plan-action">Next action or review conclusion</label><input id="plan-action" maxlength="400" required>
+        <label for="plan-note">What did you check or decide?</label><textarea id="plan-note" maxlength="1200" rows="3" required></textarea>
+        <label for="plan-status">Review status</label><select id="plan-status"><option value="needs_followup">Needs follow-up</option><option value="checking">Being checked</option><option value="completed">Review completed</option></select>
+        <label id="resolved-label" class="check" hidden><input id="plan-resolved" type="checkbox"><span>I recorded an independent check and addressed the open questions. This completes my review; it does not certify the job.</span></label>
+        <button class="go">Save follow-up</button>
+      </form>
+      <details><summary>Record history</summary><ol id="case-history" class="history"></ol></details>
+    </section>
+    <section id="after-panel" class="task-panel" hidden aria-labelledby="after-title">
+      <h2 id="after-title" tabindex="-1">Did the promise survive joining?</h2>
+      <div id="due-tasks" class="task-dates"></div>
+      <div class="actions"><button id="open-report" class="go">Record the worker's answers</button><button id="open-schedule" class="quiet">Plan check-ins</button></div>
+      <form id="schedule-form" hidden><div class="form-row"><div><label for="joined-on">Joining date</label><input id="joined-on" type="date" required></div><div><label for="first-payday">First payday</label><input id="first-payday" type="date" required></div></div><label class="check"><input id="schedule-consent" type="checkbox" required><span>The worker agrees to these follow-ups.</span></label><p class="hint">Pakka adds a check three days after joining and on first payday to the helper's list. These reminders do not send calls or messages.</p><button class="go">Save check-in dates</button></form>
+      <form id="report-form" hidden>
+        <div id="report-basics"><label for="report-stage">When are you checking?</label><select id="report-stage"><option value="joining">After joining</option><option value="payday">First payday</option></select><div class="form-row"><div><label for="report-date">Conversation date</label><input id="report-date" type="date" required></div><div><label for="report-by">Recorded by</label><input id="report-by" maxlength="80" required></div></div><label class="check"><input id="report-consent" type="checkbox" required><span>The worker agrees to save their answers.</span></label></div>
+        <div id="report-question" hidden><p id="report-progress" class="eyebrow"></p><h3 id="report-prompt" tabindex="-1"></h3><p id="related-promise" class="related-promise"></p><label for="report-answer">What did the worker report?</label><select id="report-answer"><option value="unknown">Not known / not answered yet</option><option value="as_promised">As promised</option><option value="concern">Something needs checking</option></select><label for="report-quote">The worker's own words</label><textarea id="report-quote" maxlength="600" rows="3"></textarea><p class="hint">Write what they said. Leave unanswered questions open.</p></div>
+        <div class="actions"><button id="report-back" type="button" class="quiet">Cancel</button><button id="report-next" class="go">Continue</button></div>
+      </form>
+      <div id="worker-reports"></div>
+    </section>
+    <footer class="record-footer"><button id="download-case" class="quiet">Download this worker record</button><p class="hint">Contains saved personal details. Keep it with the responsible helper.</p></footer>
+  </section>
+</main>
+</body>
+</html>

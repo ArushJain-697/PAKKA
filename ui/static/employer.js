@@ -14,14 +14,14 @@ function callView(job) {
   const out = [el("h4", {}, "Check call")];
   if (job.fee) return [el("p", { class: "error" }, "This listing asks the worker for money. It is blocked and will not be called.")];
   if (!call) {
-    return [...out, el("p", {}, "The agent asks what a worker would hesitate to ask. You type the answers."),
+    return [...out, el("p", {}, "Answer the questions a worker would ask about this job."),
       button("start", "Take the call", () => act("start_call", { listing: id }), { class: "go" })];
   }
   out.push(el("ol", { class: "turns" }, call.turns.map((turn) =>
     el("li", { class: turn.who }, el("b", {}, turn.who === "agent" ? "PAKKA: " : "You: "), turn.said))));
   if (call.done) {
-    out.push(el("p", {}, "The call is finished."),
-      button("again", "Call again", () => act("start_call", { listing: id }), { class: "quiet" }));
+    out.push(el("p", {}, "The check conversation is complete."));
+    if (!job.seal) out.push(button("again", "Answer again", () => act("start_call", { listing: id }), { class: "quiet" }));
     return out;
   }
   out.push(el("p", { class: "ask", id: "prompt" }, call.prompt));
@@ -68,7 +68,7 @@ function moneyView(job) {
   const out = [el("h4", {}, "Money")];
   if (job.label === "Checked" && job.applied && !job.locked) {
     out.push(el("p", {}, `Locks ${job.block_days} days' wages in your own account. A lock is permission to pay, not payment.`),
-      button("lock", `Approve ${rupees(job.block_needed)} in my UPI app (simulated)`, () => act("lock", { listing: id }), { class: "go" }));
+      button("lock", `Set aside ${rupees(job.block_needed)}`, () => act("lock", { listing: id }), { class: "go" }));
   } else if (job.label === "Checked" && !job.applied) {
     out.push(el("p", {}, "No worker has shown interest yet."));
   }

@@ -17,7 +17,7 @@ async function api(path, body) {
   try {
     response = await fetch(path, options);
   } catch {
-    throw new Error("Cannot reach the demo server. Start it and try again.");
+    throw new Error("The demo is unavailable. Check your connection and try again.");
   }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
@@ -54,19 +54,48 @@ function splitView(rows) {
 }
 
 const ADVANCE = {
-  block: "Lock a week's pay", day1: "Pay the first day", payday: "Run another payday",
-  cause: "Ask why it was short", next_call: "Call the next factory", revoke: "Pull the locked money",
+  block: "Set aside Ravi's first week", day1: "Pay Ravi for day one", payday: "Check Sunil's payday",
+  cause: "Ask Sunil what happened", next_call: "See the next employer's question", revoke: "See what happens if the pay is withdrawn",
 };
 let upNext = null;
+let busy = false;
+
+// These amounts describe the seeded walkthrough in pakka/demo/scenario.py.
+const MOMENTS = {
+  start: ["Ravi is ready to take the job.", "Demo Electricals must set aside six days of pay before he starts.", "₹2,100", "6 workdays × ₹350 a day", "Waiting for the employer"],
+  block: ["Ravi's first week is set aside.", "The money stays in the employer's account until a payment is due.", "₹2,100", "Reserved for Ravi's wages", "Pay set aside"],
+  day1: ["A day's work. A day's pay.", "Ravi's first wage comes from the money already set aside.", "", "", "Payment sent"],
+  payday: ["Sunil's pay comes up short.", "At another factory, his bank record and his answer show the same problem.", "₹1,000", "₹12,000 promised · ₹11,000 received", "Job put on hold"],
+  cause: ["A uniform charge explains the gap.", "Sunil reports a deduction. The short payment backs up his answer.", "Uniform charge", "His answer is kept from the employer.", "Reason recorded"],
+  next_call: ["The next worker gets a better question.", "The next factory is asked about the charge before someone takes the job.", "", "", "Added to the next check"],
+  revoke: ["The money goes. The job is blocked.", "Demo Electricals withdraws the remaining pay. Applicants are warned; Ravi keeps what was already paid.", "Job blocked", "Money already paid stays with the worker.", "Applicants warned"],
+};
 
 function boardView(state) {
+  const completed = Object.keys(ADVANCE).filter((name) => state.done.includes(name));
+  const last = completed.at(-1) || "start";
+  const [title, caption, amount, label, status] = MOMENTS[last];
   upNext = Object.keys(ADVANCE).find((name) => !state.done.includes(name)) || null;
   for (const item of document.querySelectorAll("[data-at]")) {
     item.classList.toggle("done", state.done.includes(item.dataset.at));
-    if (item.dataset.at === upNext) item.setAttribute("aria-current", "step");
+    if (item.dataset.at === (last === "start" ? "block" : last)) item.setAttribute("aria-current", "step");
     else item.removeAttribute("aria-current");
   }
-  $("#said").textContent = state.events.at(-1) || "Ravi has applied to Demo Electricals. The other factory locked pay for another worker a month ago.";
+  $("#said").textContent = title;
+  $("#stage-caption").textContent = caption;
+  $("#stage-progress").textContent = completed.length ? `${completed.length} of 6 steps complete` : "Before the first day";
+  const display = el("div", undefined, `pay-moment${["payday", "revoke"].includes(last) ? " attention" : ""}`);
+  if (last === "day1") {
+    const flow = state.flows.at(-1);
+    display.append(el("p", rupees(flow.amount), "money-number"), el("p", `${flow.from} → ${flow.to}`, "money-label"));
+    display.append(el("p", "Simulated transfer. Bank arrival is not demonstrated here.", "note"));
+  } else if (last === "next_call") {
+    display.append(el("p", state.questions.at(-1), "learned-question"));
+  } else {
+    display.append(el("p", amount, "money-number"), el("p", label, "money-label"));
+  }
+  display.append(el("p", status, "payment-state"));
+  $("#board").replaceChildren(display);
 
   const jobs = el("ul", undefined, "jobs");
   for (const [name, tier] of Object.entries(state.tiers)) {
@@ -81,16 +110,16 @@ function boardView(state) {
     row.append(el("span", flow.from), el("strong", `${rupees(flow.amount)} →`), el("span", flow.to), el("small", flow.note));
     return row;
   });
-  $("#board").replaceChildren(jobs, ...(money.length ? money : [el("p", "No money has moved to Ravi yet.", "empty")]),
-    el("p", `Sealed record: ${state.ledger.rows} entries, chain ${state.ledger.intact ? "intact" : "broken"}.`, "note"));
+  $("#story-record").replaceChildren(jobs, ...(money.length ? money : [el("p", "No money has moved to Ravi yet.", "empty")]),
+    el("p", `${state.ledger.rows} saved entries. ${state.ledger.intact ? "The record matches its saved history." : "The record has changed."}`, "note"));
 
   const button = $("#advance");
   button.disabled = !upNext;
   button.hidden = !upNext;
   if (upNext) button.textContent = ADVANCE[upNext];
-  // When the story is over, the way forward is the dark button.
-  $("#onward").classList.toggle("go", !upNext);
-  $("#onward").classList.toggle("big", !upNext);
+  $("#onward").hidden = Boolean(upNext);
+  $("#reset").hidden = !completed.length;
+  $("#next-label").textContent = last === "day1" ? "Next, meet Sunil at another factory." : "";
 }
 
 function fail(target, error) {
@@ -134,7 +163,7 @@ $("#call-form").addEventListener("submit", async (event) => {
   const lines = el("ol");
   lines.append(...result.transcript.map((turn) => el("li", `${turn.who === "agent" ? "PAKKA" : "Supervisor"}: ${turn.said}`)));
   said.append(el("summary", "Read the call transcript"), lines);
-  target.append(said, el("h3", "Sach Card for the Ludhiana job"), cardView(result.card));
+  target.append(said, el("h3", "What the worker keeps"), cardView(result.card));
 });
 
 $("#forward-form").addEventListener("submit", async (event) => {
@@ -149,19 +178,31 @@ $("#forward-form").addEventListener("submit", async (event) => {
 });
 
 async function step(path, body) {
+  if (busy) return;
+  busy = true;
+  $("#advance").disabled = true;
+  $("#reset").disabled = true;
+  $("#board").setAttribute("aria-busy", "true");
   $("#status").textContent = "";
+  $("#status").className = "";
   try {
     boardView(await api(path, body));
+    $("#said").focus({ preventScroll: true });
   } catch (error) {
     $("#status").textContent = error.message;
     $("#status").className = "error";
     $("#status").scrollIntoView();
+  } finally {
+    busy = false;
+    $("#advance").disabled = !upNext;
+    $("#reset").disabled = false;
+    $("#board").removeAttribute("aria-busy");
   }
 }
 $("#advance").addEventListener("click", () => { if (upNext) step("/api/story", { step: upNext }); });
 $("#reset").addEventListener("click", () => step("/api/reset", {}));
 
-api("/api/start").then((data) => {
+function loadStory() { return api("/api/start").then((data) => {
   splitView(data.split);
   $("#home-card").replaceChildren(cardView(data.home));
   boardView(data.story);
@@ -169,4 +210,9 @@ api("/api/start").then((data) => {
 }).catch((error) => {
   $("#status").textContent = error.message;
   $("#status").className = "error";
-});
+  const retry = el("button", "Try loading again");
+  retry.type = "button";
+  retry.addEventListener("click", loadStory);
+  $("#status").append(" ", retry);
+}); }
+loadStory();

@@ -25,7 +25,7 @@ async function request(path, body) {
   try {
     response = await fetch(path, options);
   } catch {
-    throw new Error("Cannot reach the server. Start it with: python3 ui/server.py");
+    throw new Error("The demo is unavailable. Check your connection and try again.");
   }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
@@ -53,8 +53,14 @@ function keepFocus(render) {
 }
 
 let refresh = async () => {};
+let pendingAction = false;
 
 async function act(action, args = {}) {
+  if (pendingAction) return;
+  pendingAction = true;
+  const active = document.activeElement;
+  const activeKey = active?.dataset.key;
+  if (active?.tagName === "BUTTON") active.disabled = true;
   try {
     await request("/api/do", { action, ...args });
     say("");
@@ -62,18 +68,33 @@ async function act(action, args = {}) {
     say(error.message, true);
   }
   await refresh();
+  pendingAction = false;
+  if (active?.isConnected && active.tagName === "BUTTON") active.disabled = false;
+  if (activeKey && !active?.isConnected) {
+    const next = document.querySelector(`[data-key="${CSS.escape(activeKey)}"]:not(:disabled)`);
+    if (next) next.focus({ preventScroll: true });
+    else {
+      $("#title").tabIndex = -1;
+      $("#title").focus({ preventScroll: true });
+    }
+  }
   if ($("#status").className === "error") $("#status").scrollIntoView({ block: "nearest" });
 }
 
 function screen(view, render) {
+  let viewFailed = false;
   $("#status").tabIndex = -1;
   refresh = async () => {
     try {
       const data = await request(`/api/view/${view}`);
       keepFocus(() => render(data));
-      if ($("#status").textContent === "Loading." || $("#status").textContent === "लोड हो रहा है।") say("");
+      if (viewFailed || $("#status").textContent === "Loading." || $("#status").textContent === "लोड हो रहा है।") say("");
+      viewFailed = false;
     } catch (error) {
+      viewFailed = true;
       say(error.message, true);
+      const retry = button("retry-view", "Try again", refresh);
+      $("#status").append(" ", retry);
     }
   };
   return refresh();

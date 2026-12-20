@@ -2,7 +2,10 @@ import http.client
 import json
 import re
 import threading
+import tempfile
 import unittest
+import uuid
+from unittest.mock import patch
 
 from ui import server
 
@@ -10,6 +13,13 @@ from ui import server
 class Http(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.old_runs = server.runs
+        cls.old_calls = server.calls
+        cls.old_support = server.support
+        server.runs = server.Runs(cls.folder.name + "/runs.sqlite3")
+        server.calls = server.Calls(cls.folder.name + "/calls.sqlite3")
+        server.support = server.Support(server.calls.path, server.calls)
         cls.httpd = server.Server(0)
         cls.port = cls.httpd.server_address[1]
         threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
@@ -18,6 +28,10 @@ class Http(unittest.TestCase):
     def tearDownClass(cls):
         cls.httpd.shutdown()
         cls.httpd.server_close()
+        server.runs = cls.old_runs
+        server.calls = cls.old_calls
+        server.support = cls.old_support
+        cls.folder.cleanup()
 
     def ask(self, method, path, body=None, headers=None):
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
@@ -44,7 +58,7 @@ class Http(unittest.TestCase):
             self.assertEqual(headers["X-Frame-Options"], "DENY")
 
     def test_every_link_and_asset_on_every_page_resolves(self):
-        pages = ["/", "/play", "/judwa", "/worker", "/employer", "/board", "/desk", "/proof", "/stage"]
+        pages = ["/", "/call", "/help", "/play", "/judwa", "/worker", "/employer", "/board", "/desk", "/proof", "/stage"]
         wanted = set(pages)
         for page in pages:
             status, _, raw = self.ask("GET", page)
@@ -108,6 +122,63 @@ class Http(unittest.TestCase):
     def test_oversized_body_is_refused(self):
         status, _ = self.post("/api/check", {"text": "x" * 5000})
         self.assertEqual(status, 400)
+
+    def test_saved_run_http_round_trip_and_conflict(self):
+        run_id = str(uuid.uuid4())
+        command = dict(id=run_id, command_id=str(uuid.uuid4()), revision=0, action="post",
+                       employer="HTTP Workshop", title="Helper", trade="factory", place="bahraich",
+                       in_hand=15600, leave_days=0, room_free=False, text="No fees.", consent_record=True)
+        status, saved = self.post("/api/run", command)
+        self.assertEqual(status, 200)
+        self.assertEqual(saved["job"]["listed_pay"], 15600)
+        status, _, raw = self.ask("GET", "/api/run?id=" + run_id)
+        self.assertEqual((status, json.loads(raw)), (200, saved))
+        self.assertEqual(self.post("/api/run", command), (200, saved))
+        stale = dict(id=run_id, command_id=str(uuid.uuid4()), revision=0, action="start_call")
+        self.assertEqual(self.post("/api/run", stale)[0], 409)
+        self.assertEqual(self.ask("GET", "/api/run?id=" + str(uuid.uuid4()))[0], 404)
+        self.assertEqual(self.ask("GET", "/api/run?id=nope")[0], 400)
+
+    def test_voice_is_explicitly_unavailable_without_key(self):
+        with patch.dict("os.environ", {"PAKKA_VOICE_PROVIDER": "openai", "OPENAI_API_KEY": ""}):
+            status, _, raw = self.ask("GET", "/api/voice/status")
+            self.assertEqual(status, 200)
+            self.assertFalse(json.loads(raw)["ready"])
+            self.assertEqual(self.post("/api/voice/start", {})[0], 503)
+
+    def test_voice_record_round_trip_and_untrusted_origin(self):
+        with patch.dict("os.environ", {"PAKKA_VOICE_PROVIDER": "openai", "OPENAI_API_KEY": "private-test-key", "PAKKA_CALL_CODE": ""}), patch("pakka.call.live.connect", return_value="v=0\r\nanswer"):
+            body = {"sdp": "v=0\r\noffer", "consent": True, "applicant": "suman", "job": "Packing, no fees"}
+            status, started = self.post("/api/voice/start", body)
+            self.assertEqual(status, 200)
+            self.assertNotIn("private-test-key", json.dumps(started))
+            self.assertEqual(self.post("/api/voice/start", body, {"Origin": "https://foreign.example"})[0], 403)
+            self.assertEqual(self.post("/api/voice/event", {"id": started["id"], "action": "end"})[0], 200)
+            status, _, raw = self.ask("GET", "/api/voice/record?id=" + started["id"])
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(raw)["outcome"]["status"], "incomplete")
+
+    def test_helper_records_require_the_separate_code(self):
+        from tests.test_support import WorkerSupport
+        payload = WorkerSupport().intake()
+        with patch.dict("os.environ", {"PAKKA_DESK_CODE": "helpers", "PAKKA_CALL_CODE": "judges"}):
+            self.assertEqual(self.post("/api/support", {"action": "list"})[0], 403)
+            self.assertEqual(self.post("/api/support", {"action": "list"}, {"X-Pakka-Desk-Code": "judges"})[0], 403)
+            headers = {"X-Pakka-Desk-Code": "helpers"}
+            status, record = self.post("/api/support", {"action": "create", **payload}, headers)
+            self.assertEqual(status, 200)
+            self.assertEqual(self.post("/api/support", {"action": "read", "id": record["id"]})[0], 403)
+            status, again = self.post("/api/support", {"action": "read", "id": record["id"]}, headers)
+            self.assertEqual((status, again["worker"]), (200, payload["worker"]))
+            self.assertEqual(self.post("/api/support", {"action": "list"}, {**headers, "Origin": "https://other.example"})[0], 403)
+
+    def test_support_status_exposes_presence_never_credentials(self):
+        with patch.dict("os.environ", {"PAKKA_DESK_CODE": "private-helper-secret", "SARVAM_API_KEY": "private-sarvam-secret"}):
+            status, _, raw = self.ask("GET", "/api/support/status")
+            self.assertEqual(status, 200)
+            self.assertTrue(json.loads(raw)["requires_code"])
+            self.assertTrue(json.loads(raw)["speech_ready"])
+            self.assertNotIn(b"private-", raw)
 
 
 if __name__ == "__main__":

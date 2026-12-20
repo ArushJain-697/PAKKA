@@ -15,7 +15,7 @@
 <aside class="side">
   <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
   <nav aria-label="Demo">
-    <a href="/play">The test</a>
+    <a href="/play">Your job</a>
     <a href="/stage">Locked pay</a>
     <a href="/proof">Proof</a>
   </nav>
@@ -43,7 +43,7 @@
     <summary>Post a new job</summary>
     <section aria-labelledby="post-h">
       <h2 id="post-h">Post a job</h2>
-      <p class="lead">There is no field where a worker pays anything.</p>
+      <p class="lead">Tell the worker what the job pays and what is included.</p>
       <form id="post" class="card">
         <label>Business name <input name="employer" maxlength="40" required></label>
         <label>Job title <input name="title" maxlength="40" required></label>
@@ -53,7 +53,7 @@
         <label>Days of festival leave <input name="leave_days" type="number" min="0" max="60" value="0" required></label>
         <label class="tick"><input type="checkbox" name="room_free"> Room is free</label>
         <label>Listing text <textarea name="text" rows="3" maxlength="300" required></textarea></label>
-        <label class="tick"><input type="checkbox" name="consent_record" checked> I agree to an AI call that is recorded</label>
+        <label class="tick"><input type="checkbox" name="consent_record" checked> I agree to the check conversation being saved</label>
         <button type="submit">Post this job</button>
       </form>
       <div id="post-result" aria-live="polite"></div>

@@ -1,6 +1,7 @@
 const TEXT = {
   hi: {
-    title: "काम", other: "English", jobs: "काम", lead: "जो काम चाहिए, उसी पर बटन दबाइए।", none: "अभी कोई जाँचा हुआ काम नहीं है।",
+    title: "काम चुनिए", other: "English", jobs: "काम चुनिए", lead: "तनख़्वाह और अगला कदम देखने के लिए काम चुनिए।", none: "अभी कोई जाँचा हुआ काम नहीं है।",
+    help: "मदद चाहिए या शिकायत करनी है?", monthly: "महीने में बचेंगे",
     code: "आपका कोड", codeNote: "PAKKA का हर सच्चा संदेश इसी कोड से शुरू होता है।",
     warned: "सावधान: इस मालिक की शिकायत आई है। पैसे न दें और जाने से पहले पूछें",
     Locked: "पक्की", Checked: "जाँची हुई", Unchecked: "बिना जाँच", "On hold": "रुकी हुई", Blocked: "बंद", Expired: "पुरानी",
@@ -31,15 +32,16 @@ const TEXT = {
     receipt: "रसीद उतारिए", anchors: "छपे हुए निशान", verify: "बिना इंटरनेट जाँच: python3 receipt.py receipt.json anchors.txt",
   },
   en: {
-    title: "Work", other: "हिन्दी", jobs: "Jobs", lead: "Press the button on the job you want.", none: "No checked jobs right now.",
+    title: "Find work", other: "हिन्दी", jobs: "Choose a job", lead: "Choose a job to see what you keep and what happens next.", none: "No jobs to show right now.",
+    help: "Get help or report a problem", monthly: "left / month",
     code: "Your code word", codeNote: "Every genuine PAKKA message starts with it.",
     warned: "Careful: this employer has been reported. Do not pay, and ask before you travel",
     Locked: "Locked", Checked: "Checked", Unchecked: "Unchecked", "On hold": "On hold", Blocked: "Blocked", Expired: "Expired",
     meaning: { Locked: "The first week's wages are locked.", Checked: "Checked, but no money is locked.",
       Unchecked: "Not confirmed yet. If anyone asks for money, report it below.", "On hold": "Someone is checking this.",
       Blocked: "This job is closed.", Expired: "This job has expired." },
-    keeps: "Left in your hand each month", listen: "Listen", details: "See the sum", interested: "I want this job",
-    waitLock: "Wait until the employer locks the wages.", accept: "Accept the parchi",
+    keeps: "Left each month after estimated costs", listen: "Listen", details: "Pay, costs and things to check", interested: "I want this job",
+    waitLock: "Wait until the employer sets aside your wages.", accept: "Accept these job terms",
     waitFare: "Do not leave home until the fare is paid.", farePaid: "Fare received", present: "I came to work today",
     noNet: "I could not mark today", days: "Your days", payQ: "Did you get the full pay?",
     pay: ["Full", "Less", "Not yet"], filed: "Your answer is saved. The result shows when the employer has filed too.",
@@ -57,7 +59,7 @@ const TEXT = {
     leave: (days) => `Festival leave: ${days} days`, notChecked: "The pay is not confirmed with the employer yet.",
     chhath: "Chhath falls in week 5 and the leave is too short.", fare: "For a job like this the fare is paid first.",
     deductions: "By law, deductions cannot exceed half the wage.",
-    seal: "Parchi code", sealNote: "This promise was frozen when the wages were locked. If the code ever differs, the promise changed.",
+    seal: "Your promise code", sealNote: "Keep this code. It records the terms you accepted.",
     waitDay: (days) => `Day ${days.join(", ")}: a person will decide.`,
     receipt: "Download receipt", anchors: "Published anchors", verify: "Check offline: python3 receipt.py receipt.json anchors.txt",
   },
@@ -65,6 +67,7 @@ const TEXT = {
 
 let lang = localStorage.getItem("lang") === "hi" ? "hi" : "en";
 let data = null;
+let selectedJob = null;
 const T = () => TEXT[lang];
 
 function speak(sentence) {
@@ -147,7 +150,6 @@ function nextStep(job) {
       }
     }, { class: "quiet" }), el("pre", { hidden: true }), el("div", { class: "receipt" }));
   }
-  out.push(button(`unsafe-${id}`, T().unsafe, () => act("documents_taken", { listing: id }), { class: "danger" }));
   return out;
 }
 
@@ -155,24 +157,44 @@ function jobView(job) {
   const spoken = [job.employer, job.title, T()[job.label], T().meaning[job.label],
     `${T().keeps} ${job.card.keep} ₹`, T().leave(job.leave_days), ...warnings(job)].join("। ");
   return parchi(
-    el("h3", {}, `${job.employer}, ${job.place}`),
+    el("h3", { id: "selected-job-title", tabindex: "-1" }, job.employer),
+    el("p", { class: "note" }, job.place),
     el("p", {}, `${job.title} `, tierMark(job.label, T()[job.label])),
     el("p", { class: "keep" }, rupees(job.card.keep)),
     el("p", { class: "note" }, T().keeps),
     el("p", {}, T().meaning[job.label]),
     job.seal ? el("p", { class: "seal" }, `${T().seal}: `, el("strong", {}, job.seal.code), el("small", {}, ` ${T().sealNote}`)) : null,
-    warnings(job).length ? el("ul", { class: "warns" }, warnings(job).map((w) => el("li", {}, w))) : null,
     ...nextStep(job),
-    job.label !== "Blocked" && job.applied ? button(`report-${job.id}`, T().report, () => act("report", { listing: job.id }), { class: "danger" }) : null,
     el("div", { class: "foot" },
       button(`listen-${job.id}`, T().listen, () => speak(spoken)),
       el("details", { key: `sum-${job.id}`, open: openSums.has(job.id) },
         el("summary", { onclick: () => openSums.has(job.id) ? openSums.delete(job.id) : openSums.add(job.id) }, T().details),
         el("p", {}, T().leave(job.leave_days)),
-        cardTable(job.card, (name) => T().lines[name] || name))),
+        cardTable(job.card, (name) => T().lines[name] || name),
+        warnings(job).length ? el("ul", { class: "warns" }, warnings(job).map((w) => el("li", {}, w))) : null)),
+    job.applied ? el("details", { class: "job-help" }, el("summary", {}, T().help),
+      el("div", { class: "row" },
+        job.label !== "Blocked" ? button(`report-${job.id}`, T().report, () => act("report", { listing: job.id }), { class: "danger" }) : null,
+        job.accepted ? button(`unsafe-${job.id}`, T().unsafe, () => act("documents_taken", { listing: job.id }), { class: "danger" }) : null)) : null,
   );
 }
 const openSums = new Set();
+
+function jobChoice(job) {
+  return button(`choose-${job.id}`, [
+    el("span", { class: "job-name" }, job.title),
+    el("span", { class: "job-place" }, `${job.employer} · ${job.place}`),
+    el("span", { class: "job-pay" }, rupees(job.card.keep), " ", el("small", {}, T().monthly)),
+    tierMark(job.label, T()[job.label]),
+  ], () => {
+    selectedJob = job.id;
+    keepFocus(() => render(data));
+    if (matchMedia("(max-width: 650px)").matches) {
+      $("#selected-job-title")?.scrollIntoView({ block: "start" });
+      $("#selected-job-title")?.focus({ preventScroll: true });
+    }
+  }, { "aria-pressed": String(selectedJob === job.id) });
+}
 
 function render(view) {
   data = view;
@@ -187,7 +209,12 @@ function render(view) {
   $("#codeword").replaceChildren(el("p", { class: "code" }, `${T().code}: `, el("strong", {}, view.code_word),
     el("small", {}, ` ${T().codeNote}`)));
   $("#warned").replaceChildren(...view.warned.map((name) => el("p", { class: "error" }, `${T().warned}: ${name}`)));
-  $("#jobs").replaceChildren(...(view.jobs.length ? view.jobs.map(jobView) : [el("p", { class: "empty" }, T().none)]));
+  if (!view.jobs.some((job) => job.id === selectedJob)) {
+    selectedJob = (view.jobs.find((job) => job.applied) || view.jobs.find((job) => job.checked) || view.jobs[0])?.id;
+  }
+  $("#job-list").replaceChildren(...view.jobs.map(jobChoice));
+  const selected = view.jobs.find((job) => job.id === selectedJob);
+  $("#jobs").replaceChildren(selected ? jobView(selected) : el("p", { class: "empty" }, T().none));
 }
 
 $("#lang").addEventListener("click", () => {
@@ -201,6 +228,9 @@ $("#lang").addEventListener("click", () => {
 $("#forward").addEventListener("submit", async (event) => {
   event.preventDefault();
   const box = $("#forward-result");
+  const submit = event.target.querySelector("button");
+  submit.disabled = true;
+  box.textContent = lang === "hi" ? "जाँच रहे हैं…" : "Checking the message…";
   try {
     const result = await request("/api/screen", { text: event.target.elements.text.value });
     // replaceChildren prints a null as the word "null", so the absent lines are dropped first.
@@ -210,6 +240,8 @@ $("#forward").addEventListener("submit", async (event) => {
       result.warning ? el("p", { class: "warn" }, result.warning) : null].filter(Boolean));
   } catch (error) {
     box.replaceChildren(el("p", { class: "error" }, error.message));
+  } finally {
+    submit.disabled = false;
   }
 });
 

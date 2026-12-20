@@ -14,7 +14,7 @@
 <aside class="side">
   <a class="brand" href="/"><span aria-hidden="true">P</span>PAKKA</a>
   <nav aria-label="Demo">
-    <a href="/play">The test</a>
+    <a href="/play">Your job</a>
     <a href="/stage" aria-current="page">Locked pay</a>
     <a href="/proof">Proof</a>
   </nav>
@@ -31,31 +31,39 @@
 </aside>
 
 <main>
-  <h1>Pay is locked before anyone travels.</h1>
-  <p class="lead">A job that passes must still set the first week's pay aside. Press one button at a time.</p>
+  <h1>A promise needs money behind it.</h1>
+  <p class="lead">Follow the pay, from the employer's account to the worker.</p>
   <p id="status" role="status">Loading the demo.</p>
   <div class="story">
     <ol class="timeline">
-      <li data-at="block">A week's pay is locked</li>
-      <li data-at="day1">Day 1 pay reaches Ravi</li>
-      <li data-at="payday">Another factory pays short</li>
-      <li data-at="cause">The worker says why</li>
-      <li data-at="next_call">The next call asks about it</li>
-      <li data-at="revoke">An employer pulls the money</li>
+      <li data-at="block">Set pay aside</li>
+      <li data-at="day1">First day</li>
+      <li data-at="payday">Short pay</li>
+      <li data-at="cause">Ask why</li>
+      <li data-at="next_call">Next job</li>
+      <li data-at="revoke">Pay withdrawn</li>
     </ol>
     <div class="card now">
-      <p class="said" id="said" role="status"></p>
+      <p class="eyebrow" id="stage-progress">Before the first day</p>
+      <h2 class="said" id="said" tabindex="-1"></h2>
+      <p class="stage-caption" id="stage-caption"></p>
       <div id="board"></div>
+      <p class="next-label" id="next-label"></p>
       <div class="next">
         <button type="button" class="go big" id="advance" disabled>Loading</button>
-        <button type="button" id="reset">Start again</button>
-        <a class="btn" id="onward" href="/proof">Next: proof</a>
+        <button type="button" class="quiet" id="reset" hidden>Start again</button>
+        <a class="btn go big" id="onward" href="/proof" hidden>See what we measured</a>
       </div>
     </div>
   </div>
 
+  <p class="prototype-note">Simulated payments. This walkthrough runs separately from the two-applicant test.</p>
   <details class="fold">
-    <summary>More to try: take the check call, or check a message</summary>
+    <summary>See the payment record</summary>
+    <div id="story-record"></div>
+  </details>
+  <details class="fold">
+    <summary>Try answering an employer check call</summary>
 
     <section id="call" aria-labelledby="call-h">
       <h2 id="call-h">You are the Ludhiana supervisor</h2>
@@ -71,6 +79,9 @@
       <div id="call-result" aria-live="polite"></div>
     </section>
 
+  </details>
+  <details class="fold">
+    <summary>Check a message for a joining fee</summary>
     <section id="forward" aria-labelledby="forward-h">
       <h2 id="forward-h">Check a message before you pay</h2>
       <form id="forward-form" class="card">
@@ -82,8 +93,11 @@
       <div id="forward-result" aria-live="polite"></div>
     </section>
 
+  </details>
+  <details class="fold">
+    <summary>Compare two more example jobs</summary>
     <section id="trap" aria-labelledby="trap-h">
-      <h2 id="trap-h">Identity check against money check</h2>
+      <h2 id="trap-h">A registered company can still ask for a fee</h2>
       <div id="split" class="pair"></div>
     </section>
 
